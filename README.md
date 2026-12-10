@@ -4,7 +4,7 @@ A board of YouTube Shorts niches (3D animation, 2D animation, Roblox, Minecraft,
 ranked by how many views their top channels pulled in the last 7 or 30 days. Open a niche to see its **top 20 channels**,
 their top Shorts as thumbnails, and filter by views (default 50M+), channel age and faceless.
 
-Everything runs on **GitHub Actions**, every day at 9:00 AM IST. Nothing runs on your PC.
+Everything runs on **GitHub Actions**, every day at 2:00 PM IST (just after the free API quota resets). Nothing runs on your PC.
 
 - Dashboard: `index.html` (reads `results/latest.json`)
 - Data: `results/latest.json`, daily copies in `results/history/`, a short table in `results/latest.md`

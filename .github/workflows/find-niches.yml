@@ -5,14 +5,21 @@ on:
     - cron: "30 8 * * *"   # every day, 08:30 UTC (14:00 IST), just after the daily API quota resets
   workflow_dispatch:
     inputs:
+      only:
+        description: "Only these niche ids, comma separated (empty = all)"
+        default: ""
+      reset:
+        description: "Clear the saved channels of these niche ids first"
+        default: ""
+      keywords_per_run:
+        description: "Keywords searched per niche this run"
+        default: "2"
+      quota_budget:
+        description: "API units this run may use (free limit is 10000 a day)"
+        default: "9500"
       region:
         description: "Region code like US or IN (empty = worldwide)"
         default: ""
-      face_check:
-        description: "Guess faceless from video frames"
-        type: choice
-        options: ["on", "off"]
-        default: "on"
 
 permissions:
   contents: write
@@ -24,7 +31,7 @@ concurrency:
 jobs:
   find:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -39,7 +46,10 @@ jobs:
         env:
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
           REGION: ${{ inputs.region }}
-          FACE_CHECK: ${{ inputs.face_check }}
+          ONLY: ${{ inputs.only }}
+          RESET: ${{ inputs.reset }}
+          KEYWORDS_PER_RUN: ${{ inputs.keywords_per_run }}
+          QUOTA_BUDGET: ${{ inputs.quota_budget }}
         run: python finder.py
 
       - name: Show report in the run summary

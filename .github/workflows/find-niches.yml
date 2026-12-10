@@ -1,0 +1,56 @@
+name: Find viral Shorts niches
+
+on:
+  schedule:
+    - cron: "30 3 * * *"   # every day, 03:30 UTC (09:00 IST)
+  workflow_dispatch:
+    inputs:
+      region:
+        description: "Region code like US or IN (empty = worldwide)"
+        default: ""
+      face_check:
+        description: "Guess faceless from video frames"
+        type: choice
+        options: ["on", "off"]
+        default: "on"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: find-niches
+  cancel-in-progress: false
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install face detector
+        run: pip install --quiet opencv-python-headless numpy
+
+      - name: Run finder
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          REGION: ${{ inputs.region }}
+          FACE_CHECK: ${{ inputs.face_check }}
+        run: python finder.py
+
+      - name: Show report in the run summary
+        if: always()
+        run: test -f results/latest.md && cat results/latest.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Save results to the repo
+        run: |
+          git config user.name "niche-finder-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results
+          git diff --cached --quiet && echo "No changes" && exit 0
+          git commit -m "Results $(date -u +%Y-%m-%d)"
+          git push

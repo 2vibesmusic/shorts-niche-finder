@@ -1,0 +1,90 @@
+# One search keyword per line. Lines starting with # are ignored.
+# Each line costs 100 of the 10,000 free daily quota units (per page),
+# so keep this list under ~75 lines.
+
+# broad catch-alls (find niches we did not think of)
+#shorts
+shorts viral
+ai generated
+ai video
+satisfying
+
+# AI / animation
+ai animation story
+ai cat story
+ai baby
+ai animals
+cartoon story
+3d animation
+skibidi
+brainrot
+italian brainrot
+
+# stories / voiceover
+reddit stories
+aita story
+scary story
+horror story animation
+true crime
+mystery solved
+bible story
+hindi story
+kahani
+
+# facts / education
+facts you didnt know
+did you know
+history facts
+space facts
+science experiment
+psychology facts
+geography
+country comparison
+money facts
+luxury lifestyle
+
+# satisfying / visual
+oddly satisfying
+asmr
+slime
+kinetic sand
+pressure washing
+restoration
+hydraulic press
+soap cutting
+cake decorating
+food asmr
+cooking recipe
+
+# gaming (no facecam)
+minecraft
+minecraft parkour
+roblox
+gta 5
+fortnite
+gameplay
+subway surfers
+
+# animals / nature
+funny animals
+cute cats
+dog videos
+wildlife
+ocean animals
+
+# misc faceless
+quiz
+riddles
+would you rather
+motivation
+stoic quotes
+sigma
+football edit
+cricket
+anime edit
+movie recap
+car edit
+life hacks
+diy crafts
+art drawing
+woodworking

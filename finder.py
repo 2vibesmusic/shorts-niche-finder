@@ -152,9 +152,16 @@ def frame_has_face(url):
         if img is None:
             return None
         side = max(24, int(min(img.shape[:2]) * 0.12))
-        return len(_cascade.detectMultiScale(img, 1.1, 7, minSize=(side, side))) > 0
-    except Exception:
+        return len(_cascade.detectMultiScale(img, scaleFactor=1.1, minNeighbors=7, minSize=(side, side))) > 0
+    except Exception as e:
+        global _face_err
+        if not _face_err:
+            _face_err = True
+            print(f"  ! face check failed: {type(e).__name__}: {e}", flush=True)
         return None
+
+
+_face_err = False
 
 
 def faceless(short_ids):

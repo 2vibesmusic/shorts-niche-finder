@@ -1,0 +1,20 @@
+[
+  {"id": "3d-animation", "name": "3D animation", "keywords": ["3d animation", "3d animated short story", "blender animation funny"]},
+  {"id": "2d-animation", "name": "2D animation", "keywords": ["2d animation", "animated story shorts", "cartoon animation funny"]},
+  {"id": "roblox", "name": "Roblox", "keywords": ["roblox", "roblox funny moments", "roblox story"]},
+  {"id": "minecraft", "name": "Minecraft", "keywords": ["minecraft", "minecraft animation", "minecraft build hacks"]},
+  {"id": "viral-clips", "name": "Viral clips", "keywords": ["viral clips", "caught on camera", "crazy moments"]},
+  {"id": "animals", "name": "Animal channels", "keywords": ["funny animals", "cute animals", "animal rescue"]},
+  {"id": "ai-stories", "name": "AI stories", "keywords": ["ai story", "ai animation", "ai generated video"]},
+  {"id": "brainrot", "name": "Brainrot", "keywords": ["italian brainrot", "brainrot", "skibidi"]},
+  {"id": "satisfying", "name": "Satisfying & ASMR", "keywords": ["oddly satisfying", "asmr satisfying", "restoration"]},
+  {"id": "gaming", "name": "Gaming clips", "keywords": ["gta 5", "fortnite", "gaming clips"]},
+  {"id": "sports", "name": "Sports edits", "keywords": ["football edit", "cricket highlights", "nba highlights"]},
+  {"id": "anime", "name": "Anime edits", "keywords": ["anime edit", "anime moments", "anime recap"]},
+  {"id": "movie-clips", "name": "Movie clips & recaps", "keywords": ["movie recap", "movie clips", "series explained"]},
+  {"id": "stories", "name": "Story voiceovers", "keywords": ["reddit stories", "scary story", "true crime story"]},
+  {"id": "facts", "name": "Facts", "keywords": ["facts you didnt know", "history facts", "science facts"]},
+  {"id": "food", "name": "Food & cooking", "keywords": ["cooking recipe", "street food", "food asmr"]},
+  {"id": "diy-hacks", "name": "DIY & life hacks", "keywords": ["life hacks", "diy crafts", "experiment"]},
+  {"id": "kids", "name": "Kids cartoons", "keywords": ["nursery rhymes", "kids cartoon", "toys"]}
+]

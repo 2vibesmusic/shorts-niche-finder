@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shorts niche finder</title>
+<meta name="claude:search" content="A ranked board of YouTube Shorts niches such as 3D animation, Roblox, Minecraft and animal channels, ordered by how many views their top channels pulled in the last 7 or 30 days. Click a niche to see its top 20 channels with avatars, clickable names, view counts and a strip of Short thumbnails, then filter by views, channel age and faceless. Styled like a printed weekly hit chart in black, white and signal red.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a scout's weekly chart of Shorts niches, dense and exact
+   IDEA a printed weekly hit chart: rank numerals, bars and the hits themselves as tall 9:16 thumbnails
+   PICTURE the niche board: each niche a card with its view bar and four of its top Shorts; inside, the top 20 channels
+   COLOUR white ground, black ink, signal red #e4002b for #1, active filters and links; night #0e0e0e
+   TYPE Archivo 112 width 800 for numbers and titles, Archivo for text
+   LAYOUT title + 4 figures, sticky filter bar, niche cards (the leader spans two columns); niche page = rows of channels; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0b0b0b,#f1f1f1);--mute:light-dark(#5e5e5e,#a3a3a3);--line:light-dark(#e2e2e2,#262626);--soft:light-dark(#f3f3f3,#171717);--red:light-dark(#e4002b,#ff3352);--ok:light-dark(#0a7a3d,#3fd081)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;border-top:10px solid var(--red)}
+a{color:inherit}
+img{max-width:100%;display:block}
+button,select,input{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+.d{font-stretch:112%;font-weight:800;letter-spacing:-.02em}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-block:16px;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-stretch:112%;margin-right:auto;text-decoration:none}
+.brand i{font-style:normal;color:var(--red)}
+.ctl{height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 12px;font-size:15px}
+.ctl:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+label.ctl{display:inline-flex;align-items:center;cursor:pointer;position:relative}
+label.ctl input{position:absolute;opacity:0;width:1px}
+.back{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;font-weight:600;text-decoration:none;color:var(--red)}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:22px 0 10px;text-wrap:balance;max-width:22ch}
+.rule{color:var(--mute);margin:0;max-width:72ch}
+.note{display:inline-block;margin-top:10px;font-size:15px;font-weight:700;color:#fff;background:var(--red);padding:4px 10px;border-radius:6px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));margin:26px 0 30px;border-top:3px solid var(--ink)}
+.fig{padding:14px 16px 14px 0;border-right:1px solid var(--line)}
+.fig+.fig{padding-left:16px}
+.fig:last-child{border-right:0}
+.fig b{display:block;font-size:clamp(26px,3.4vw,38px);line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fig span{font-size:14px;color:var(--mute)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-block:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:22px;padding:3px;height:44px}
+.seg button{border:0;background:none;border-radius:19px;padding:0 14px;cursor:pointer;font-size:15px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pill{height:44px;border-radius:22px;border:1px solid var(--line);background:var(--bg);padding:0 16px;cursor:pointer;font-size:15px;white-space:nowrap}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#q{flex:1 1 200px;font-size:16px}
+#count{margin-left:auto;font-size:14px;color:var(--mute);white-space:nowrap}
+.only-n{display:none}
+body.niche .only-n{display:inline-flex}
+body.niche #q.only-n{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:18px;padding:26px 0 10px}
+.card{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--line);border-radius:12px;text-decoration:none;background:var(--bg);transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--ink);transform:translateY(-2px)}
+.card.lead{grid-column:span 2;background:var(--soft);border-color:transparent}
+.card .hd{display:flex;align-items:baseline;gap:10px}
+.card .no{font-size:30px;line-height:1;color:var(--mute)}
+.card.lead .no{color:var(--red)}
+.card h2{font-size:22px;margin:0;line-height:1.1;font-stretch:112%;font-weight:800}
+.card .go{margin-left:auto;color:var(--red);font-weight:700;font-size:14px;white-space:nowrap}
+.card .v{font-size:clamp(30px,3.4vw,42px);line-height:1}
+.card .v small{font-size:13px;color:var(--mute);font-weight:500;font-stretch:100%;letter-spacing:0;margin-left:6px}
+.trk{height:10px;background:var(--line);border-radius:2px;overflow:hidden}
+.trk i{display:block;height:100%;background:var(--ink)}
+.card.lead .trk i,.ch.r1 .trk i{background:var(--red)}
+.col{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.card.lead .col{grid-template-columns:repeat(6,minmax(0,1fr))}
+.ft{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.avs{display:flex;flex:none}
+.avs img{width:28px;height:28px;border-radius:50%;border:2px solid var(--bg);margin-left:-8px;object-fit:cover}
+.avs img:first-child{margin-left:0}
+.th{position:relative;aspect-ratio:9/16;border-radius:7px;overflow:hidden;background:var(--line)}
+.th img{width:100%;height:100%;object-fit:cover}
+.th b{position:absolute;left:5px;bottom:5px;background:rgb(0 0 0/.72);color:#fff;font-size:13px;padding:1px 6px;border-radius:4px}
+.th em{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .15s;background:rgb(0 0 0/.25)}
+.th em::after{content:"";border-left:22px solid #fff;border-block:14px solid transparent}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.strip a{flex:0 0 auto;width:118px;scroll-snap-align:start;text-decoration:none}
+.strip a:hover em{opacity:1}
+.strip a:hover .tt{color:var(--red)}
+.tt{font-size:13px;line-height:1.3;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ch{display:grid;grid-template-columns:clamp(56px,8vw,104px) minmax(0,1fr) minmax(170px,230px);grid-template-areas:"rk who num" "rk strip strip";gap:14px 20px;padding:26px 0;border-bottom:1px solid var(--line)}
+.rk{grid-area:rk;font-size:clamp(40px,6vw,76px);line-height:.85;color:var(--mute)}
+.ch.r1 .rk{color:var(--red)}
+.who{grid-area:who;display:flex;gap:14px;align-items:flex-start}
+.av{width:60px;height:60px;border-radius:50%;object-fit:cover;flex:none;background:var(--line)}
+.nm{font-weight:800;font-stretch:112%;font-size:20px;text-decoration:none;line-height:1.15}
+.nm:hover{color:var(--red);text-decoration:underline}
+.nm svg{width:13px;height:13px;margin-left:5px;vertical-align:1px}
+.meta{font-size:14px;color:var(--mute)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:13px;border-radius:14px;padding:3px 10px;background:var(--soft);font-weight:700}
+.tag.ok{color:var(--ok)}
+.tag.new{color:var(--red)}
+.kw{font-size:13px;color:var(--mute);margin-top:6px}
+.num{grid-area:num;text-align:right}
+.num b{display:block;font-size:clamp(28px,3vw,38px);line-height:1;white-space:nowrap}
+.num span{font-size:13px;color:var(--mute);display:block}
+.num .trk{height:8px;margin:10px 0 8px}
+.ch .strip{grid-area:strip}
+.star{flex:none;margin-left:auto;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--bg);cursor:pointer;display:grid;place-items:center}
+.star svg{width:20px;height:20px;fill:none;stroke:var(--mute);stroke-width:2}
+.star[aria-pressed=true] svg{fill:var(--red);stroke:var(--red)}
+.empty{padding:56px 0;text-align:center;color:var(--mute)}
+.empty button{margin-top:12px}
+details{margin:40px 0 50px;border-top:3px solid var(--ink);padding-top:14px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+textarea{width:100%;min-height:130px;font:14px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg);color:var(--ink)}
+.btn{margin-top:8px;height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+footer{color:var(--mute);font-size:14px;padding-bottom:40px}
+@media(max-width:700px){
+.card.lead{grid-column:auto}
+.card.lead .col{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card.lead .col .th:nth-child(n+5){display:none}
+.ch{grid-template-columns:44px minmax(0,1fr);grid-template-areas:"rk who" "num num" "strip strip";gap:12px}
+.rk{font-size:36px}
+.num{text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:end}
+.num .trk{grid-column:1/-1;margin:6px 0}
+.strip a{width:104px}
+.fig{padding-left:0!important;border-right:0;border-bottom:1px solid var(--line)}
+#count{margin-left:0;width:100%}
+}
+@media(prefers-reduced-motion:reduce){.card,.th em{transition:none}.card:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="#">Shorts niche <i>finder</i></a>
+    <select id="hist" class="ctl" aria-label="Report date" hidden></select>
+    <label class="ctl">Open results file<input type="file" id="file" accept=".json,application/json"></label>
+  </div>
+  <a class="back" id="back" href="#" hidden>← All niches</a>
+  <span class="note" id="note" hidden></span>
+  <h1 class="d" id="h1">Loading the niche board</h1>
+  <p class="rule" id="rule"></p>
+  <div class="figs" id="figs"></div>
+</div>
+<div class="bar"><div class="wrap">
+  <div class="seg" role="group" aria-label="Time window"><button data-win="7" aria-pressed="true">Last 7 days</button><button data-win="30" aria-pressed="false">Last 30 days</button></div>
+  <select id="min" class="ctl" aria-label="Minimum views">
+    <option value="0">Any views</option><option value="10000000">10M+ views</option><option value="50000000" selected>50M+ views</option><option value="100000000">100M+ views</option><option value="500000000">500M+ views</option>
+  </select>
+  <select id="age" class="ctl only-n" aria-label="Channel age">
+    <option value="0">Any channel age</option><option value="30">Channel under 30 days</option><option value="90">Under 90 days</option><option value="365">Under 1 year</option>
+  </select>
+  <select id="sort" class="ctl only-n" aria-label="Sort by">
+    <option value="views">Most views</option><option value="best">Biggest single Short</option><option value="avg">Views per Short</option><option value="young">Youngest channel</option><option value="subs">Most subscribers</option>
+  </select>
+  <button class="pill only-n" id="faceless" aria-pressed="false">Faceless only</button>
+  <button class="pill only-n" id="starred" aria-pressed="false">Starred</button>
+  <input id="q" class="ctl only-n" type="search" placeholder="Search channel or Short title" aria-label="Search">
+  <span id="count"></span>
+</div></div>
+<main class="wrap">
+  <div id="view"></div>
+  <details>
+    <summary>Load results by pasting JSON</summary>
+    <p class="meta">Paste the contents of <code>results/latest.json</code> from the GitHub repo.</p>
+    <textarea id="paste" aria-label="Results JSON"></textarea>
+    <button class="btn" id="pasteGo">Show these results</button>
+    <p class="meta" id="pasteMsg"></p>
+  </details>
+  <footer>Views for a window are the current views of the Shorts a channel uploaded in that window. Faceless is an automatic guess from sample frames, so check by eye. Channel names open the channel on YouTube; thumbnails open the Short.</footer>
+</main>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const link = u => /^https:\/\/(www\.)?youtube\.com\//.test(u || '') ? u : '#';
+const pic = u => /^(https:\/\/[a-z0-9.-]*(ytimg|ggpht|googleusercontent)\.com\/|data:image\/svg\+xml)/.test(u || '') ? u : '';
+const fmt = n => { n = +n || 0; return n >= 1e9 ? (n/1e9).toFixed(2)+'B' : n >= 1e6 ? (n/1e6).toFixed(n >= 1e8 ? 0 : 1).replace(/\.0$/,'')+'M' : n >= 1e3 ? Math.round(n/1e3)+'K' : String(Math.round(n)); };
+const hash = s => { let h = 7; for (const c of String(s)) h = (h*31 + c.charCodeAt(0)) >>> 0; return h; };
+const uri = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const ARROW = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
+
+function art(seed, h, blocks) {
+  let s = seed % 2147483646 + 1; const R = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const h2 = (h + 30 + R()*50) % 360, x = 25 + R()*40, y = 104 + R()*8, L = `hsl(${h2},35%,93%)`;
+  const subj = blocks
+    ? [0,1,2,3,4].map(i => `<rect x='${8+i*15+R()*4}' y='${88+R()*30}' width='14' height='14' fill='hsl(${(h+i*40)%360},70%,${55+R()*20}%)' stroke='#0003'/>`).join('') + `<rect x='${x-8}' y='${y-20}' width='16' height='16' fill='${L}'/><rect x='${x-9}' y='${y-4}' width='18' height='22' fill='hsl(${h},60%,45%)'/>`
+    : `<ellipse cx='${x}' cy='${y+16}' rx='${15+R()*6}' ry='12' fill='${L}'/><circle cx='${x}' cy='${y-2}' r='10' fill='${L}'/><path d='M${x-9} ${y-6}l2-11 6 7zM${x+9} ${y-6}l-2-11-6 7z' fill='${L}'/><circle cx='${x-4}' cy='${y-3}' r='1.6' fill='#222'/><circle cx='${x+4}' cy='${y-3}' r='1.6' fill='#222'/>`;
+  return uri(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 160'><defs><linearGradient id='g' x2='0' y2='1'><stop offset='0' stop-color='hsl(${h},75%,64%)'/><stop offset='1' stop-color='hsl(${h2},60%,32%)'/></linearGradient></defs><rect width='90' height='160' fill='url(#g)'/><circle cx='${15+R()*60}' cy='${30+R()*30}' r='${12+R()*14}' fill='hsl(${h2},95%,88%)' opacity='.8'/><path d='M0 ${112+R()*12}Q45 ${92+R()*18} 90 ${108+R()*12}V160H0Z' fill='hsl(${h},50%,20%)'/>${subj}</svg>`);
+}
+function face(name, h) {
+  const ini = String(name).split(/\s+/).slice(0,2).map(w => w[0] || '').join('').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  return uri(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><defs><linearGradient id='a' x2='1' y2='1'><stop offset='0' stop-color='hsl(${h},80%,60%)'/><stop offset='1' stop-color='hsl(${(h+40)%360},70%,38%)'/></linearGradient></defs><rect width='80' height='80' fill='url(#a)'/><text x='40' y='50' font-family='Arial,sans-serif' font-weight='700' font-size='28' fill='#fff' text-anchor='middle'>${ini}</text></svg>`);
+}
+
+// Sample board: [id, name, hue, weight, blocky art, name parts A, name parts B, Short titles]
+const SN = [
+ ['3d-animation','3D animation',205,1.25,0,['Pixel','Toon','Blobby','Jelly','Bouncy','Puffy'],['3D','Toons','Studio','Bros','World'],['When the jelly gets hungry','Tiny robot finds a friend','Blob vs the giant donut','He tried to fly one more time','Grandma ninja returns']],
+ ['brainrot','Brainrot',320,1.15,0,['Banana','Turbo','Sigma','Mango','Crunchy','Noodle'],['Court','Squad','Planet','Chaos','Gang'],['Banana sues the watermelon','Turbo shark buys a car','Strawberry goes to jail','Sigma frog final boss','Noodle cat vs the toaster']],
+ ['roblox','Roblox',0,1.1,1,['Obby','Blox','Noob','Brick','Robo','Tycoon'],['Plays','Daily','Story','Kid','Life'],['Noob vs pro obby race','I became the richest kid in town','Escape the giant teacher','Only 1% beat this tower','My sister stole my pet']],
+ ['minecraft','Minecraft',115,1.05,1,['Craft','Cube','Block','Creeper','Diamond','Mine'],['Hacks','Builds','Parkour','Lab','Daily'],['Lava jump at half a heart','Secret base under the river','Hardest jump on the server','Build hack you never knew','Ice parkour but blocks vanish']],
+ ['animals','Animal channels',30,1.0,0,['Tiny','Fluffy','Whisker','Paw','Snoot','Furry'],['Paws','Club','Tales','Friends','Rescue'],['Puppy meets the vacuum','Kitten waits in the rain','Duckling follows the cat','Rescued fox says thank you','Hamster stuffs 40 seeds']],
+ ['2d-animation','2D animation',45,0.95,0,['Doodle','Sketch','Inky','Paper','Scribble','Comic'],['Toons','Tales','Frames','Pals','Studio'],['POV: mom finds the report card','When the teacher says pop quiz','My little brother at 3am','The new kid is a ghost','Me trying to be quiet']],
+ ['viral-clips','Viral clips',350,0.9,0,['Daily','Crazy','Insane','Wild','Unreal','Epic'],['Clips','Moments','Vault','Feed','Cam'],['Caught on camera at the gas station','Luckiest man alive','This truck driver is a legend','Nobody expected this ending','Perfect timing compilation']],
+ ['ai-stories','AI stories',265,0.9,0,['Dream','Neon','Story','Mythic','Tiny','Golden'],['Tales AI','Verse','Forge','Lab','Worlds'],['The baby dragon who lost his mom','Giant cat saves the city','Old man plants a magic tree','The last train to the moon','Poor boy finds a golden fish']],
+ ['satisfying','Satisfying & ASMR',180,0.8,0,['Calm','Crush','Smooth','Silky','Crisp','Soft'],['Lab','Press','ASMR','Works','Cuts'],['Hydraulic press vs 300 crayons','Restoring a rusty axe','Soap tower slowly sliced','Pressure washing a lost sign','Kinetic sand cutting']],
+ ['gaming','Gaming clips',220,0.75,1,['Clutch','Respawn','Loot','Ranked','Turbo','Glitch'],['Clips','Plays','Moments','HQ','Zone'],['Cop chase ends badly','No-scope from across the map','1 HP clutch to win','This glitch is still in the game','Speedrun record attempt']],
+ ['stories','Story voiceovers',290,0.7,0,['Night','Midnight','Hollow','Quiet','Shadow','Static'],['Stories','Files','Tales','Hours','Room'],['Rules for the night guard','Do not answer the motel phone','My neighbour never turns off the light','The 3am delivery','Hotel room 414 has a second door']],
+ ['sports','Sports edits',140,0.7,0,['Goal','Pitch','Clutch','Prime','Legend','Golden'],['Edits','Zone','HD','Daily','Vault'],['Best last-minute goals','The catch that won the cup','Prime-era skills','Unreal buzzer beater','Six sixes in an over']],
+ ['anime','Anime edits',330,0.65,0,['Senpai','Kage','Otaku','Shonen','Akira','Hikari'],['Edits','AMV','Moments','Recap','Clips'],['Strongest character returns','This scene broke everyone','Best fight of the season','He finally used his power','Saddest anime moment']],
+ ['movie-clips','Movie clips & recaps',15,0.6,0,['Reel','Film','Cinema','Plot','Scene','Recap'],['Recap','Clips','Explained','Daily','Vault'],['He woke up 100 years later','The heist that went wrong','Twist nobody saw coming','Movie recap in 60 seconds','Best villain entrance']],
+ ['facts','Facts',95,0.55,0,['Fact','Brain','Did You','Mind','Curious','Quick'],['Daily','Know','Lab','Facts','Bits'],['Why this border is a straight line','The country that sold an island','Your body does this every night','Rivers that flow backwards','The shortest war in history']],
+ ['food','Food & cooking',25,0.5,0,['Spicy','Crispy','Street','Golden','Tasty','Chef'],['Bites','Kitchen','Eats','Food','Table'],['Street food that sold out in 10 min','Giant cheese wheel pasta','The crispiest fried chicken','10-second omelette trick','Mango sticky rice ASMR']],
+ ['diy-hacks','DIY & life hacks',60,0.45,0,['Hack','Fix','Smart','Handy','DIY','Clever'],['Lab','Life','Tricks','Garage','Ideas'],['Fix a broken zip in 5 seconds','You have been folding shirts wrong','Turn a bottle into a lamp','Phone trick nobody knows','Unclog any sink fast']],
+ ['kids','Kids cartoons',190,0.4,0,['Little','Happy','Tiny','Bubble','Jolly','Sunny'],['Songs','Kids','Tunes','Friends','TV'],['Wheels on the bus dance','Baby shark at the beach','Colors song with trucks','Brush your teeth song','Five little ducks']],
+];
+
+function sample() {
+  const now = Date.now(), day = 864e5, niches = SN.map(([id, name, hue, w, blocky, A, B, T]) => {
+    let s = hash(id) + 11; const R = () => (s = s * 16807 % 2147483647) / 2147483647;
+    const used = new Set(), channels = [];
+    while (channels.length < 26 && used.size < A.length*B.length) {
+      const nm = A[Math.floor(R()*A.length)] + ' ' + B[Math.floor(R()*B.length)];
+      if (used.has(nm)) continue;
+      used.add(nm);
+      const v7 = Math.round(w * 340e6 * R()**2.4 + 2e6), v30 = Math.round(v7 * (1.8 + R()*2.6)), age = R() < .3 ? 3 + Math.floor(R()*27) : 30 + Math.floor(R()*1400);
+      const s7 = 3 + Math.floor(R()*20), h = (hue + Math.floor(R()*40)) % 360, f = R();
+      const tops = T.concat(T.slice(0,3)).map((t, j) => ({title:t, views:Math.round((j < 4 ? v7 : v30) * (.34 / (j+1))), week:j < 4, url:'', published:new Date(now - (j < 4 ? j+1 : 9+j*2)*day).toLocaleDateString('en-CA'), thumb:art(hash(nm)+j*97, (h + j*14) % 360, blocky)}));
+      channels.push({channel:nm, handle:'', sample:true, avatar:face(nm, h), channel_url:'', channel_created:new Date(now - age*day).toLocaleDateString('en-CA'), channel_age_days:age,
+        subscribers:Math.round(v30/120), views_7d:v7, views_30d:v30, shorts_7d:s7, shorts_30d:s7*3 + Math.floor(R()*10), best_7d:tops[0].views, best_30d:Math.max(tops[0].views, tops[4].views),
+        faceless:f < .85 ? 'Faceless' : f < .95 ? 'Unclear' : 'Has face', keywords:T[0].toLowerCase().split(' ').filter(x => x.length > 3).slice(0,5), top_shorts:tops});
+    }
+    return {id, name, keywords:[], channels};
+  });
+  return {meta:{run_at:new Date(now).toISOString(), region:'worldwide'}, niches};
+}
+
+let D = {meta:{}, niches:[]}, isSample = false;
+const st = {win:7, min:5e7, age:0, face:false, star:false, q:'', sort:'views'};
+let stars = new Set();
+try { stars = new Set(JSON.parse(localStorage.getItem('snf-stars') || '[]')); } catch (e) {}
+const saveStars = () => { try { localStorage.setItem('snf-stars', JSON.stringify([...stars])); } catch (e) {} };
+const V = c => st.win === 7 ? c.views_7d || 0 : c.views_30d || 0;
+const BEST = c => st.win === 7 ? c.best_7d || 0 : c.best_30d || 0;
+const N = c => st.win === 7 ? c.shorts_7d || 0 : c.shorts_30d || 0;
+const shortsIn = c => (c.top_shorts || []).filter(s => st.win === 30 || s.week).sort((a,b) => b.views - a.views);
+const top20 = n => n.channels.slice().sort((a,b) => V(b) - V(a)).slice(0, 20);
+const total = n => top20(n).reduce((a,c) => a + V(c), 0);
+
+function load(d, sampleFlag) {
+  if (!d || !Array.isArray(d.niches)) throw new Error('This file has no "niches" list.');
+  D = {meta:d.meta || {}, niches:d.niches.filter(n => /^[a-z0-9-]+$/.test(n.id || '') && Array.isArray(n.channels))};
+  isSample = sampleFlag;
+  D.niches.forEach(n => n.channels.forEach(c => {
+    c._key = c.channel_url || n.id + ':' + c.channel; c._hue = hash(c.channel) % 360; c._fb = face(c.channel, c._hue);
+    c._text = [c.channel, c.handle, ...(c.keywords||[]), ...(c.top_shorts||[]).map(s => s.title)].join(' ').toLowerCase();
+  }));
+  route();
+}
+
+const avatar = (c, cls='av') => `<img class="${cls}" alt="" src="${esc(pic(c.avatar) || c._fb)}" data-fb="${esc(c._fb)}">`;
+const thumb = (c, s, j) => { const fb = art(hash(c.channel)+j*97, c._hue), u = link(s.url); return `<a ${u === '#' ? 'aria-disabled="true"' : `href="${esc(u)}" target="_blank" rel="noopener"`} title="${esc(s.title)}"><div class="th"><img loading="lazy" alt="" src="${esc(pic(s.thumb) || fb)}" data-fb="${esc(fb)}"><b>${fmt(s.views)}</b><em></em></div><div class="tt">${esc(s.title)}</div></a>`; };
+const winTxt = () => st.win === 7 ? '7 days' : '30 days';
+const ageTxt = d => d <= 1 ? '1 day old' : d < 60 ? d + ' days old' : d < 730 ? Math.round(d/30) + ' months old' : Math.round(d/365) + ' years old';
+const fig = (b, s) => `<div class="fig"><b class="d" title="${esc(b)}">${esc(b)}</b><span>${esc(s)}</span></div>`;
+
+function header() {
+  const m = D.meta, when = m.run_at ? new Date(m.run_at).toLocaleString(undefined, {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : '';
+  $('#note').hidden = !isSample;
+  $('#note').textContent = 'Example data: every channel, number and thumbnail below is made up to show the design. Real YouTube channels appear after the first GitHub run.';
+  return when ? `Updated ${when}${m.region && m.region !== 'worldwide' ? ', region ' + m.region : ''}.${m.partial ? ' The API quota ran out, so some niches are only partly measured.' : ''}` : '';
+}
+
+function home() {
+  document.body.classList.remove('niche'); $('#back').hidden = true;
+  const ranked = D.niches.map(n => ({n, v:total(n), over:n.channels.filter(c => V(c) >= st.min).length, v7:n.channels.reduce((a,c) => a + (c.views_7d||0), 0), v30:n.channels.reduce((a,c) => a + (c.views_30d||0), 0)})).sort((a,b) => b.v - a.v);
+  const lead = ranked[0], all = ranked.reduce((a,r) => a + r.v, 0), over = ranked.reduce((a,r) => a + r.over, 0);
+  const rising = ranked.filter(r => r.v30 > 0).sort((a,b) => b.v7/b.v30 - a.v7/a.v30)[0];
+  $('#h1').textContent = lead && lead.v ? `${lead.n.name} leads Shorts: its top 20 channels pulled ${fmt(lead.v)} views in ${winTxt()}` : 'No niche data yet';
+  $('#rule').textContent = `${D.niches.length} niches ranked by the Shorts views of their top 20 channels. Click a niche to see who is doing it. ${header()}`;
+  $('#figs').innerHTML = fig(fmt(all), `views across all niches, ${winTxt()}`) + fig(over, `channels with ${fmt(st.min)}+ views`) + fig(lead ? lead.n.name : '–', 'hottest niche')
+    + fig(rising ? rising.n.name : '–', rising ? `rising fastest: ${Math.round(rising.v7/rising.v30*100)}% of its 30-day views came this week` : 'rising fastest');
+  $('#count').textContent = '';
+  const max = lead ? lead.v || 1 : 1;
+  $('#view').innerHTML = `<div class="grid">${ranked.map((r, i) => {
+    const t = top20(r.n), shots = t.slice(0, i ? 4 : 6).map(c => [c, shortsIn(c)[0]]).filter(x => x[1]);
+    return `<a class="card${i ? '' : ' lead'}" href="#${r.n.id}"><div class="hd"><span class="no d">${i+1}</span><h2>${esc(r.n.name)}</h2><span class="go">Open →</span></div>
+      <div class="v d">${fmt(r.v)}<small>views in ${winTxt()}</small></div><div class="trk"><i style="width:${(r.v/max*100).toFixed(1)}%"></i></div>
+      <div class="col">${shots.map(([c, s]) => { const fb = art(hash(c.channel), c._hue); return `<div class="th"><img loading="lazy" alt="" src="${esc(pic(s.thumb) || fb)}" data-fb="${esc(fb)}"><b>${fmt(s.views)}</b></div>`; }).join('')}</div>
+      <div class="ft"><span class="avs">${t.slice(0,5).map(c => avatar(c, '')).join('')}</span><span>${plural(r.over, 'channel')} over ${fmt(st.min)}</span></div></a>`;
+  }).join('')}</div>`;
+}
+
+function niche(n) {
+  document.body.classList.add('niche'); $('#back').hidden = false;
+  const t = top20(n), q = st.q.trim().toLowerCase();
+  const key = {views:c => -V(c), best:c => -BEST(c), avg:c => -V(c)/Math.max(1,N(c)), young:c => c.channel_age_days, subs:c => -(c.subscribers||0)}[st.sort];
+  const list = n.channels.filter(c => V(c) >= st.min && (!st.age || c.channel_age_days <= st.age) && (!st.face || c.faceless === 'Faceless') && (!st.star || stars.has(c._key)) && (!q || c._text.includes(q)))
+    .sort((a,b) => V(b) - V(a)).slice(0, 20).sort((a,b) => key(a) - key(b));
+  const rank = new Map(n.channels.slice().sort((a,b) => V(b) - V(a)).map((c,i) => [c, i+1]));
+  const best = t.flatMap(c => shortsIn(c).map(s => [s, c])).sort((a,b) => b[0].views - a[0].views)[0], young = t.slice().sort((a,b) => a.channel_age_days - b.channel_age_days)[0];
+  $('#h1').textContent = n.name;
+  $('#rule').textContent = `Top 20 channels by Shorts views in the last ${winTxt()}${n.keywords && n.keywords.length ? ', found by searching ' + n.keywords.map(k => '"' + k + '"').join(', ') : ''}. ${header()}`;
+  $('#figs').innerHTML = fig(fmt(total(n)), `views from the top 20, ${winTxt()}`) + fig(t.filter(c => V(c) >= st.min).length, `channels with ${fmt(st.min)}+`)
+    + fig(best ? fmt(best[0].views) : '–', best ? `biggest Short, by ${best[1].channel}` : 'biggest Short') + fig(young ? ageTxt(young.channel_age_days) : '–', young ? `youngest in top 20: ${young.channel}` : 'youngest channel');
+  $('#count').textContent = `Showing ${list.length} of ${Math.min(20, n.channels.length)}`;
+  const max = t[0] ? V(t[0]) || 1 : 1;
+  $('#view').innerHTML = list.length ? list.map(c => { const r = rank.get(c), sh = shortsIn(c).slice(0, 6); return `<article class="ch${r === 1 ? ' r1' : ''}">
+    <div class="rk d">${r}</div>
+    <div class="who">${avatar(c)}<div>
+      ${link(c.channel_url) === '#' ? `<span class="nm">${esc(c.channel)}</span>` : `<a class="nm" href="${esc(link(c.channel_url))}" target="_blank" rel="noopener">${esc(c.channel)}${ARROW}</a>`}
+      <div class="meta">${esc([c.handle, ageTxt(c.channel_age_days), c.subscribers == null ? 'subs hidden' : fmt(c.subscribers) + ' subs', plural(N(c), 'Short') + ' in ' + winTxt()].filter(Boolean).join(' · '))}</div>
+      <div class="tags">${c.sample ? '<span class="tag new">Example only, not a real channel</span>' : ''}<span class="tag${c.faceless === 'Faceless' ? ' ok' : ''}">${esc(c.faceless || 'Not checked')}</span>${c.channel_age_days <= 30 ? '<span class="tag new">New channel</span>' : ''}</div>
+      ${c.keywords && c.keywords.length ? `<div class="kw">Keywords: ${esc(c.keywords.join(', '))}</div>` : ''}
+    </div><button class="star" data-star="${esc(c._key)}" aria-pressed="${stars.has(c._key)}" aria-label="Star ${esc(c.channel)}">${STAR}</button></div>
+    <div class="num"><b class="d">${fmt(V(c))}</b><span>views in ${winTxt()}</span><div class="trk"><i style="width:${(V(c)/max*100).toFixed(1)}%"></i></div><span>Best Short ${fmt(BEST(c))} · avg ${fmt(V(c)/Math.max(1,N(c)))}</span></div>
+    <div class="strip">${sh.length ? sh.map((s, j) => thumb(c, s, j)).join('') : '<span class="meta">No Shorts in this window.</span>'}</div></article>`; }).join('')
+    : `<div class="empty">No channel in ${esc(n.name)} matches these filters.<br><button class="pill" id="reset">Show all top 20</button></div>`;
+}
+
+function route() {
+  const id = decodeURIComponent(location.hash.slice(1)), n = D.niches.find(x => x.id === id);
+  n ? niche(n) : home();
+}
+
+document.addEventListener('error', e => { const t = e.target; if (t.tagName === 'IMG' && t.dataset.fb && t.src !== t.dataset.fb) t.src = t.dataset.fb; }, true);
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-star]'), w = e.target.closest('[data-win]');
+  if (s) { const k = s.dataset.star; stars.has(k) ? stars.delete(k) : stars.add(k); saveStars(); s.setAttribute('aria-pressed', stars.has(k)); if (st.star) route(); }
+  else if (w) { st.win = +w.dataset.win; document.querySelectorAll('[data-win]').forEach(b => b.setAttribute('aria-pressed', b === w)); route(); }
+  else if (e.target.id === 'reset') { st.min = 0; st.age = 0; st.face = st.star = false; st.q = ''; $('#min').value = '0'; $('#age').value = '0'; $('#q').value = ''; ['faceless','starred'].forEach(i => $('#'+i).setAttribute('aria-pressed', 'false')); route(); }
+});
+window.addEventListener('hashchange', () => { route(); scrollTo({top:0}); });
+$('#min').addEventListener('change', e => { st.min = +e.target.value; route(); });
+$('#age').addEventListener('change', e => { st.age = +e.target.value; route(); });
+$('#sort').addEventListener('change', e => { st.sort = e.target.value; route(); });
+$('#q').addEventListener('input', e => { st.q = e.target.value; route(); });
+for (const id of ['faceless', 'starred']) $('#' + id).addEventListener('click', e => {
+  const k = id === 'faceless' ? 'face' : 'star'; st[k] = !st[k]; e.currentTarget.setAttribute('aria-pressed', st[k]); route();
+});
+$('#file').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { load(JSON.parse(await f.text()), false); } catch (err) { $('#rule').textContent = 'Could not read that file: ' + err.message; }
+});
+$('#pasteGo').addEventListener('click', () => {
+  try { load(JSON.parse($('#paste').value), false); $('#pasteMsg').textContent = 'Loaded.'; scrollTo({top:0}); }
+  catch (err) { $('#pasteMsg').textContent = 'That is not a results file: ' + err.message; }
+});
+const getJSON = u => fetch(u, {cache:'no-store'}).then(r => r.ok ? r.json() : Promise.reject(new Error(r.status)));
+$('#hist').addEventListener('change', e => {
+  const d = e.target.value;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(d)) getJSON(`results/history/${d}.json`).then(x => load(x, false)).catch(() => { $('#rule').textContent = 'Could not load the report for ' + d + '.'; });
+});
+
+getJSON('results/latest.json').then(d => {
+  load(d, false);
+  getJSON('results/index.json').then(ix => {
+    const dates = (ix.dates || []).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x));
+    if (dates.length > 1) { const h = $('#hist'); h.innerHTML = dates.map(x => `<option value="${x}">${new Date(x + 'T12:00').toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'})}</option>`).join(''); h.hidden = false; }
+  }).catch(() => {});
+}).catch(() => load(sample(), true));
+}
+</script>
+</body>
+</html>

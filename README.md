@@ -1,55 +1,29 @@
 # Viral Shorts Niche Finder
 
-Finds **new YouTube channels (made in the last 30 days)** whose **Shorts from the last 7 days got 10M+ views**,
-and keeps the ones that look **faceless**. A brand-new channel blowing up = proof the niche works.
+A board of YouTube Shorts niches (3D animation, 2D animation, Roblox, Minecraft, viral clips, animal channels and more),
+ranked by how many views their top channels pulled in the last 7 or 30 days. Open a niche to see its **top 20 channels**,
+their top Shorts as thumbnails, and filter by views (default 50M+), channel age and faceless.
 
-Everything runs on **GitHub Actions** — nothing is installed on your PC. Results are saved in this repo.
+Everything runs on **GitHub Actions**, every day at 9:00 AM IST. Nothing runs on your PC.
 
-👉 **Latest report: [results/latest.md](results/latest.md)** (also `latest.csv` for Excel/Sheets, `history/` for old days)
+- Dashboard: `index.html` (reads `results/latest.json`)
+- Data: `results/latest.json`, daily copies in `results/history/`, a short table in `results/latest.md`
+- Niches and their search keywords: [`niches.json`](niches.json) (edit on GitHub to add or change niches)
 
----
-
-## One-time setup (5 minutes)
-
-### 1. Get a free YouTube API key
-1. Open https://console.cloud.google.com/ → create a project (any name).
-2. Go to **APIs & Services → Library**, search **YouTube Data API v3**, click **Enable**.
-3. Go to **APIs & Services → Credentials → Create credentials → API key**. Copy the key.
-
-### 2. Put the key in this repo
-Repo → **Settings → Secrets and variables → Actions → New repository secret**
-- Name: `YT_API_KEY`
-- Value: the key you copied
-
-### 3. Run it
-Repo → **Actions → Find viral Shorts niches → Run workflow**.
-After ~5–10 minutes the report appears in `results/latest.md` and on the run's summary page.
-It also runs by itself **every day at 9:00 AM IST**.
-
----
-
-## Settings (when you click "Run workflow")
-
-| Setting | Default | Meaning |
-|---|---|---|
-| `min_views` | 10000000 | View threshold |
-| `days` | 7 | Only Shorts uploaded in the last N days count |
-| `max_channel_age_days` | 30 | Only channels created in the last N days |
-| `view_mode` | channel | `channel` = all the channel's Shorts in the window added together must cross the threshold. `video` = one single Short must cross it (much stricter) |
-| `face_filter` | hide_faces | Drop channels where faces show up in the video frames. `show_all` keeps them (marked in the table) |
-| `region` | (worldwide) | e.g. `US`, `IN` |
-
-Search keywords live in [`niches.txt`](niches.txt) — edit it on GitHub to add or remove niches.
+## One-time setup
+1. **YouTube API key (free):** console.cloud.google.com → enable **YouTube Data API v3** → Credentials → Create API key.
+   Tip: under the key's *API restrictions*, allow only YouTube Data API v3.
+2. **Save it as a repo secret** (run in a terminal, paste the key when asked):
+   `gh secret set YT_API_KEY --repo 2vibesmusic/shorts-niche-finder`
+3. **Run:** Actions → *Find viral Shorts niches* → Run workflow. Results appear in ~10–15 minutes.
 
 ## How it works
-1. Searches YouTube for Shorts uploaded in the last 7 days, sorted by views, for every keyword in `niches.txt`.
-2. Looks up each channel's creation date and keeps only channels newer than 30 days.
-3. Pulls *all* of those channels' Shorts from the last 7 days and adds up the views.
-4. Keeps channels over the threshold, and checks sample frames of their top Shorts for faces.
-5. Writes the table of channels + a "niches that are working" summary.
+1. Searches YouTube for each niche's keywords (Shorts, sorted by views; one keyword over 30 days, the rest over 7 days).
+2. Picks the 30 channels per niche whose Shorts showed up with the most views.
+3. For each, reads every Short uploaded in the last 30 days and adds up views for 7 and 30 days.
+4. Guesses "faceless" from sample frames (OpenCV face detection: a guess, check by eye).
 
-## Limits to know
-- The free API quota is 10,000 units/day; one keyword search costs 100, so ~70 keywords per run. If you add many more, the run stops early and saves partial results.
-- YouTube search doesn't return every video on the platform, so this finds the big hitters that surface for your keywords, not literally every channel.
-- "Faceless" is an automatic guess from thumbnail frames (OpenCV face detection). Cartoon/AI faces can fool it either way — check by eye.
-- With the strict 10M rule some days may have zero matches; that's normal. Lower `min_views` to see more.
+## Limits
+- Free quota: 10,000 units/day; a run uses about 7,500. If it runs out the run saves what it measured and marks it partial.
+- "Views in 7 days" = current views of the Shorts the channel uploaded in the last 7 days (YouTube does not give per-day views of other people's channels).
+- YouTube search does not list every video, so this finds the channels that surface for each niche's keywords.

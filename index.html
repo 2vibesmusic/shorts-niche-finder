@@ -345,7 +345,7 @@ function niche(n) {
 
 function counts(n) {
   const pool = n ? n.channels : D.niches.flatMap(x => x.channels);
-  for (const o of $('#min').options) { const m = +o.value; o.textContent = m ? `${BAND(m)} views · ${pool.filter(c => IN(c, m)).length} channels` : (n ? 'Top 20, any views' : 'Any views'); }
+  for (const o of $('#min').options) { const m = +o.value; o.textContent = m ? `${BAND(m)} views · ${plural(pool.filter(c => IN(c, m)).length, 'channel')}` : (n ? 'Top 20, any views' : 'Any views'); }
 }
 function route() {
   const id = decodeURIComponent(location.hash.slice(1)), n = D.niches.find(x => x.id === id);

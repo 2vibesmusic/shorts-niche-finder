@@ -32,7 +32,7 @@ def env_int(name, default):
 
 
 API_KEY = os.environ.get("YT_API_KEY", "").strip()
-CANDIDATES = env_int("CANDIDATES", 30)          # channels per niche to measure in full (dashboard shows top 20)
+CANDIDATES = env_int("CANDIDATES", 40)          # channels per niche to measure in full (dashboard shows top 20)
 MAX_SHORT_SECONDS = env_int("MAX_SHORT_SECONDS", 180)
 QUOTA_BUDGET = env_int("QUOTA_BUDGET", 9500)    # free daily quota is 10,000 units
 REGION = os.environ.get("REGION", "").strip()

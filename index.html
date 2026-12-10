@@ -108,6 +108,11 @@ body.niche #q.only-n{display:block}
 .star svg{width:20px;height:20px;fill:none;stroke:var(--mute);stroke-width:2}
 .star[aria-pressed=true] svg{fill:var(--red);stroke:var(--red)}
 .empty{padding:56px 0;text-align:center;color:var(--mute)}
+.hits{padding-top:26px}
+.hits h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px}
+.hits h2.sub{margin-top:36px}
+.hits .empty{padding:24px 0}
+a.tag{text-decoration:none;color:var(--red)}
 .empty button{margin-top:12px}
 details{margin:40px 0 50px;border-top:3px solid var(--ink);padding-top:14px}
 summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
@@ -238,7 +243,7 @@ function sample() {
 }
 
 let D = {meta:{}, niches:[]}, isSample = false;
-const st = {win:7, min:0, age:0, face:false, star:false, q:'', sort:'views'};
+const st = {more:false, win:7, min:0, age:0, face:false, star:false, q:'', sort:'views'};
 let stars = new Set();
 try { stars = new Set(JSON.parse(localStorage.getItem('snf-stars') || '[]')); } catch (e) {}
 const saveStars = () => { try { localStorage.setItem('snf-stars', JSON.stringify([...stars])); } catch (e) {} };
@@ -285,13 +290,37 @@ function home() {
     + fig(rising ? rising.n.name : '–', rising ? `rising fastest: ${Math.round(rising.v7/rising.v30*100)}% of its 30-day views came this week` : 'rising fastest');
   $('#count').textContent = '';
   const max = lead ? lead.v || 1 : 1;
-  $('#view').innerHTML = `<div class="grid">${ranked.map((r, i) => {
+  let hits = '';
+  if (st.min) {
+    const all = D.niches.flatMap(n => n.channels.map(c => [c, n])).sort((a,b) => V(b[0]) - V(a[0]));
+    const over = all.filter(([c]) => V(c) >= st.min), shown = over.slice(0, st.more ? 500 : 20), top = all[0];
+    hits = `<section class="hits"><h2 class="d">${over.length ? `${plural(over.length, 'channel')} pulled ${fmt(st.min)}+ Shorts views in ${winTxt()}` : `No channel pulled ${fmt(st.min)}+ Shorts views in ${winTxt()}`}</h2>
+      ${over.length ? '' : `<p class="meta">${top ? `The biggest was ${esc(top[0].channel)} with ${fmt(V(top[0]))}. ` : ''}Pick a lower bar or switch to the last 30 days.</p>`}
+      ${shown.map(([c, n], i) => row(c, i + 1, V(over[0][0]) || 1, n)).join('')}
+      ${over.length > shown.length ? `<div class="empty"><button class="pill" id="more">Show all ${over.length}</button></div>` : ''}
+      <h2 class="d sub">All niches</h2></section>`;
+  }
+  $('#view').innerHTML = hits + `<div class="grid">${ranked.map((r, i) => {
     const t = top20(r.n), shots = t.slice(0, i ? 4 : 6).map(c => [c, shortsIn(c)[0]]).filter(x => x[1]);
     return `<a class="card${i ? '' : ' lead'}" href="#${r.n.id}"><div class="hd"><span class="no d">${i+1}</span><h2>${esc(r.n.name)}</h2><span class="go">Open →</span></div>
       <div class="v d">${fmt(r.v)}<small>views in ${winTxt()}</small></div><div class="trk"><i style="width:${(r.v/max*100).toFixed(1)}%"></i></div>
       <div class="col">${shots.map(([c, s]) => { const fb = art(hash(c.channel), c._hue); return `<div class="th"><img loading="lazy" alt="" src="${esc(pic(s.thumb) || fb)}" data-fb="${esc(fb)}"><b>${fmt(s.views)}</b></div>`; }).join('')}</div>
       <div class="ft"><span class="avs">${t.slice(0,5).map(c => avatar(c, '')).join('')}</span><span>${plural(r.over, 'channel')} over ${fmt(BAR())}</span></div></a>`;
   }).join('')}</div>`;
+}
+
+function row(c, r, max, nm) {
+  const sh = shortsIn(c).slice(0, 6);
+  return `<article class="ch${r === 1 ? ' r1' : ''}">
+    <div class="rk d">${r}</div>
+    <div class="who">${avatar(c)}<div>
+      ${link(c.channel_url) === '#' ? `<span class="nm">${esc(c.channel)}</span>` : `<a class="nm" href="${esc(link(c.channel_url))}" target="_blank" rel="noopener">${esc(c.channel)}${ARROW}</a>`}
+      <div class="meta">${esc([c.handle, ageTxt(c.channel_age_days), c.subscribers == null ? 'subs hidden' : fmt(c.subscribers) + ' subs', plural(N(c), 'Short') + ' in ' + winTxt()].filter(Boolean).join(' · '))}</div>
+      <div class="tags">${nm ? `<a class="tag" href="#${esc(nm.id)}">${esc(nm.name)}</a>` : ''}${c.sample ? '<span class="tag new">Example only, not a real channel</span>' : ''}<span class="tag${c.faceless === 'Faceless' ? ' ok' : ''}">${esc(c.faceless || 'Not checked')}</span>${c.channel_age_days <= 30 ? '<span class="tag new">New channel</span>' : ''}</div>
+      ${c.keywords && c.keywords.length ? `<div class="kw">Keywords: ${esc(c.keywords.join(', '))}</div>` : ''}
+    </div><button class="star" data-star="${esc(c._key)}" aria-pressed="${stars.has(c._key)}" aria-label="Star ${esc(c.channel)}">${STAR}</button></div>
+    <div class="num"><b class="d">${fmt(V(c))}</b><span>views in ${winTxt()}</span><div class="trk"><i style="width:${(V(c)/max*100).toFixed(1)}%"></i></div><span>Best Short ${fmt(BEST(c))} · avg ${fmt(V(c)/Math.max(1,N(c)))}</span></div>
+    <div class="strip">${sh.length ? sh.map((s, j) => thumb(c, s, j)).join('') : '<span class="meta">No Shorts in this window.</span>'}</div></article>`;
 }
 
 function niche(n) {
@@ -308,22 +337,17 @@ function niche(n) {
     + fig(best ? fmt(best[0].views) : '–', best ? `biggest Short, by ${best[1].channel}` : 'biggest Short') + fig(young ? ageTxt(young.channel_age_days) : '–', young ? `youngest in top 20: ${young.channel}` : 'youngest channel');
   $('#count').textContent = `Showing ${list.length} of ${Math.min(20, n.channels.length)}`;
   const max = t[0] ? V(t[0]) || 1 : 1;
-  $('#view').innerHTML = list.length ? list.map(c => { const r = rank.get(c), sh = shortsIn(c).slice(0, 6); return `<article class="ch${r === 1 ? ' r1' : ''}">
-    <div class="rk d">${r}</div>
-    <div class="who">${avatar(c)}<div>
-      ${link(c.channel_url) === '#' ? `<span class="nm">${esc(c.channel)}</span>` : `<a class="nm" href="${esc(link(c.channel_url))}" target="_blank" rel="noopener">${esc(c.channel)}${ARROW}</a>`}
-      <div class="meta">${esc([c.handle, ageTxt(c.channel_age_days), c.subscribers == null ? 'subs hidden' : fmt(c.subscribers) + ' subs', plural(N(c), 'Short') + ' in ' + winTxt()].filter(Boolean).join(' · '))}</div>
-      <div class="tags">${c.sample ? '<span class="tag new">Example only, not a real channel</span>' : ''}<span class="tag${c.faceless === 'Faceless' ? ' ok' : ''}">${esc(c.faceless || 'Not checked')}</span>${c.channel_age_days <= 30 ? '<span class="tag new">New channel</span>' : ''}</div>
-      ${c.keywords && c.keywords.length ? `<div class="kw">Keywords: ${esc(c.keywords.join(', '))}</div>` : ''}
-    </div><button class="star" data-star="${esc(c._key)}" aria-pressed="${stars.has(c._key)}" aria-label="Star ${esc(c.channel)}">${STAR}</button></div>
-    <div class="num"><b class="d">${fmt(V(c))}</b><span>views in ${winTxt()}</span><div class="trk"><i style="width:${(V(c)/max*100).toFixed(1)}%"></i></div><span>Best Short ${fmt(BEST(c))} · avg ${fmt(V(c)/Math.max(1,N(c)))}</span></div>
-    <div class="strip">${sh.length ? sh.map((s, j) => thumb(c, s, j)).join('') : '<span class="meta">No Shorts in this window.</span>'}</div></article>`; }).join('')
+  $('#view').innerHTML = list.length ? list.map(c => row(c, rank.get(c), max)).join('')
     : `<div class="empty">No channel in ${esc(n.name)} matches these filters.<br><button class="pill" id="reset">Show all top 20</button></div>`;
 }
 
+function counts(n) {
+  const pool = n ? n.channels : D.niches.flatMap(x => x.channels);
+  for (const o of $('#min').options) { const m = +o.value; o.textContent = m ? `${fmt(m)}+ views · ${pool.filter(c => V(c) >= m).length} channels` : (n ? 'Top 20, any views' : 'Any views'); }
+}
 function route() {
   const id = decodeURIComponent(location.hash.slice(1)), n = D.niches.find(x => x.id === id);
-  n ? niche(n) : home();
+  counts(n); n ? niche(n) : home();
 }
 
 document.addEventListener('error', e => { const t = e.target; if (t.tagName === 'IMG' && t.dataset.fb && t.src !== t.dataset.fb) t.src = t.dataset.fb; }, true);
@@ -331,10 +355,11 @@ document.addEventListener('click', e => {
   const s = e.target.closest('[data-star]'), w = e.target.closest('[data-win]');
   if (s) { const k = s.dataset.star; stars.has(k) ? stars.delete(k) : stars.add(k); saveStars(); s.setAttribute('aria-pressed', stars.has(k)); if (st.star) route(); }
   else if (w) { st.win = +w.dataset.win; document.querySelectorAll('[data-win]').forEach(b => b.setAttribute('aria-pressed', b === w)); route(); }
+  else if (e.target.id === 'more') { st.more = true; route(); }
   else if (e.target.id === 'reset') { st.min = 0; st.age = 0; st.face = st.star = false; st.q = ''; $('#min').value = '0'; $('#age').value = '0'; $('#q').value = ''; ['faceless','starred'].forEach(i => $('#'+i).setAttribute('aria-pressed', 'false')); route(); }
 });
 window.addEventListener('hashchange', () => { route(); scrollTo({top:0}); });
-$('#min').addEventListener('change', e => { st.min = +e.target.value; route(); });
+$('#min').addEventListener('change', e => { st.min = +e.target.value; st.more = false; route(); });
 $('#age').addEventListener('change', e => { st.age = +e.target.value; route(); });
 $('#sort').addEventListener('change', e => { st.sort = e.target.value; route(); });
 $('#q').addEventListener('input', e => { st.q = e.target.value; route(); });

@@ -145,7 +145,7 @@ footer{color:var(--mute);font-size:14px;padding-bottom:40px}
 <div class="bar"><div class="wrap">
   <div class="seg" role="group" aria-label="Time window"><button data-win="7" aria-pressed="true">Last 7 days</button><button data-win="30" aria-pressed="false">Last 30 days</button></div>
   <select id="min" class="ctl" aria-label="Minimum views">
-    <option value="0">Any views</option><option value="10000000">10M+ views</option><option value="50000000" selected>50M+ views</option><option value="100000000">100M+ views</option><option value="500000000">500M+ views</option>
+    <option value="0" selected>Top 20, any views</option><option value="10000000">10M+ views</option><option value="50000000">50M+ views</option><option value="100000000">100M+ views</option><option value="500000000">500M+ views</option>
   </select>
   <select id="age" class="ctl only-n" aria-label="Channel age">
     <option value="0">Any channel age</option><option value="30">Channel under 30 days</option><option value="90">Under 90 days</option><option value="365">Under 1 year</option>
@@ -238,10 +238,11 @@ function sample() {
 }
 
 let D = {meta:{}, niches:[]}, isSample = false;
-const st = {win:7, min:5e7, age:0, face:false, star:false, q:'', sort:'views'};
+const st = {win:7, min:0, age:0, face:false, star:false, q:'', sort:'views'};
 let stars = new Set();
 try { stars = new Set(JSON.parse(localStorage.getItem('snf-stars') || '[]')); } catch (e) {}
 const saveStars = () => { try { localStorage.setItem('snf-stars', JSON.stringify([...stars])); } catch (e) {} };
+const BAR = () => st.min || 5e7;
 const V = c => st.win === 7 ? c.views_7d || 0 : c.views_30d || 0;
 const BEST = c => st.win === 7 ? c.best_7d || 0 : c.best_30d || 0;
 const N = c => st.win === 7 ? c.shorts_7d || 0 : c.shorts_30d || 0;
@@ -275,12 +276,12 @@ function header() {
 
 function home() {
   document.body.classList.remove('niche'); $('#back').hidden = true;
-  const ranked = D.niches.map(n => ({n, v:total(n), over:n.channels.filter(c => V(c) >= st.min).length, v7:n.channels.reduce((a,c) => a + (c.views_7d||0), 0), v30:n.channels.reduce((a,c) => a + (c.views_30d||0), 0)})).sort((a,b) => b.v - a.v);
+  const ranked = D.niches.map(n => ({n, v:total(n), over:n.channels.filter(c => V(c) >= BAR()).length, v7:n.channels.reduce((a,c) => a + (c.views_7d||0), 0), v30:n.channels.reduce((a,c) => a + (c.views_30d||0), 0)})).sort((a,b) => b.v - a.v);
   const lead = ranked[0], all = ranked.reduce((a,r) => a + r.v, 0), over = ranked.reduce((a,r) => a + r.over, 0);
   const rising = ranked.filter(r => r.v30 > 0).sort((a,b) => b.v7/b.v30 - a.v7/a.v30)[0];
   $('#h1').textContent = lead && lead.v ? `${lead.n.name} leads Shorts: its top 20 channels pulled ${fmt(lead.v)} views in ${winTxt()}` : 'No niche data yet';
   $('#rule').textContent = `${D.niches.length} niches ranked by the Shorts views of their top 20 channels. Click a niche to see who is doing it. ${header()}`;
-  $('#figs').innerHTML = fig(fmt(all), `views across all niches, ${winTxt()}`) + fig(over, `channels with ${fmt(st.min)}+ views`) + fig(lead ? lead.n.name : '–', 'hottest niche')
+  $('#figs').innerHTML = fig(fmt(all), `views across all niches, ${winTxt()}`) + fig(over, `channels with ${fmt(BAR())}+ views`) + fig(lead ? lead.n.name : '–', 'hottest niche')
     + fig(rising ? rising.n.name : '–', rising ? `rising fastest: ${Math.round(rising.v7/rising.v30*100)}% of its 30-day views came this week` : 'rising fastest');
   $('#count').textContent = '';
   const max = lead ? lead.v || 1 : 1;
@@ -289,7 +290,7 @@ function home() {
     return `<a class="card${i ? '' : ' lead'}" href="#${r.n.id}"><div class="hd"><span class="no d">${i+1}</span><h2>${esc(r.n.name)}</h2><span class="go">Open →</span></div>
       <div class="v d">${fmt(r.v)}<small>views in ${winTxt()}</small></div><div class="trk"><i style="width:${(r.v/max*100).toFixed(1)}%"></i></div>
       <div class="col">${shots.map(([c, s]) => { const fb = art(hash(c.channel), c._hue); return `<div class="th"><img loading="lazy" alt="" src="${esc(pic(s.thumb) || fb)}" data-fb="${esc(fb)}"><b>${fmt(s.views)}</b></div>`; }).join('')}</div>
-      <div class="ft"><span class="avs">${t.slice(0,5).map(c => avatar(c, '')).join('')}</span><span>${plural(r.over, 'channel')} over ${fmt(st.min)}</span></div></a>`;
+      <div class="ft"><span class="avs">${t.slice(0,5).map(c => avatar(c, '')).join('')}</span><span>${plural(r.over, 'channel')} over ${fmt(BAR())}</span></div></a>`;
   }).join('')}</div>`;
 }
 
@@ -303,7 +304,7 @@ function niche(n) {
   const best = t.flatMap(c => shortsIn(c).map(s => [s, c])).sort((a,b) => b[0].views - a[0].views)[0], young = t.slice().sort((a,b) => a.channel_age_days - b.channel_age_days)[0];
   $('#h1').textContent = n.name;
   $('#rule').textContent = `Top 20 channels by Shorts views in the last ${winTxt()}${n.keywords && n.keywords.length ? ', found by searching ' + n.keywords.map(k => '"' + k + '"').join(', ') : ''}. ${header()}`;
-  $('#figs').innerHTML = fig(fmt(total(n)), `views from the top 20, ${winTxt()}`) + fig(t.filter(c => V(c) >= st.min).length, `channels with ${fmt(st.min)}+`)
+  $('#figs').innerHTML = fig(fmt(total(n)), `views from the top 20, ${winTxt()}`) + fig(t.filter(c => V(c) >= BAR()).length, `channels with ${fmt(BAR())}+`)
     + fig(best ? fmt(best[0].views) : '–', best ? `biggest Short, by ${best[1].channel}` : 'biggest Short') + fig(young ? ageTxt(young.channel_age_days) : '–', young ? `youngest in top 20: ${young.channel}` : 'youngest channel');
   $('#count').textContent = `Showing ${list.length} of ${Math.min(20, n.channels.length)}`;
   const max = t[0] ? V(t[0]) || 1 : 1;

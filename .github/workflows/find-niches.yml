@@ -40,7 +40,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install face detector
-        run: pip install --quiet opencv-python-headless numpy
+        run: pip install --quiet "opencv-python-headless<5" numpy
 
       - name: Run finder
         env:
@@ -63,4 +63,5 @@ jobs:
           git add results
           git diff --cached --quiet && echo "No changes" && exit 0
           git commit -m "Results $(date -u +%Y-%m-%d)"
+          git pull --rebase origin main
           git push

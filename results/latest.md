@@ -1,24 +1,24 @@
-# Shorts niches — 2026-12-10
+# Shorts niches — 2026-12-11
 
 Open the dashboard for thumbnails and filters.
 
 | Niche | Channels | 10M+ (7d) | 50M+ (7d) | 50M+ (30d) | 100M+ (30d) | #1 this week |
 |---|---:|---:|---:|---:|---:|---|
-| Roblox | 30 | 13 | 2 | 17 | 10 | [Momokuy](https://www.youtube.com/channel/UC6P6vbdhbwOWYndwWiG6Q0A) 83.7M |
-| DIY & life hacks | 30 | 12 | 3 | 11 | 7 | [edwin agung](https://www.youtube.com/channel/UChiDw4_qOY15yjCNxzWt06g) 109.0M |
-| Gaming clips | 30 | 12 | 0 | 9 | 5 | [gta2025](https://www.youtube.com/channel/UCi1Tln5CFg1yExpz8djyxjA) 43.2M |
-| Food & cooking | 30 | 5 | 1 | 10 | 3 | [Zack D. Films](https://www.youtube.com/channel/UCvz84_Q0BbvZThy75mbd-Dg) 160.0M |
-| 2D animation | 30 | 10 | 1 | 3 | 2 | [Mario Friendly](https://www.youtube.com/channel/UCT5I2v187pMnzvA4ZqrQk6w) 54.9M |
-| Animal channels | 30 | 7 | 1 | 7 | 3 | [Funny dog 009](https://www.youtube.com/channel/UCHwf5Q22zDpEKIqmTac9dcQ) 76.3M |
-| Brainrot | 30 | 8 | 0 | 4 | 1 | [John Casterline](https://www.youtube.com/channel/UCE7spuKzxP1k8A-XucxxUAQ) 40.8M |
-| Kids cartoons | 30 | 5 | 1 | 8 | 3 | [DarDar - SuperHero](https://www.youtube.com/channel/UCV21jNkPlAtyaJRlVO-xBog) 89.5M |
-| Anime | 40 | 6 | 1 | 12 | 3 | [Zplunk](https://www.youtube.com/channel/UCdip0g4ULPiKnwReOtFR6pg) 64.1M |
-| Minecraft | 30 | 10 | 0 | 10 | 3 | [Wallibear](https://www.youtube.com/channel/UCQFREgqmtkYbI7o9xvEuA-g) 40.5M |
-| Satisfying & ASMR | 30 | 7 | 0 | 8 | 2 | [SparklePaws / ASMR](https://www.youtube.com/channel/UC8f_Ag0gc3QyJrPuaOzJXNg) 31.8M |
-| 3D animation | 30 | 3 | 1 | 6 | 3 | [Ss Toys Update ](https://www.youtube.com/channel/UCFZt9K5bc9vxjNzrGDsZs7g) 83.0M |
-| Movie clips & recaps | 30 | 4 | 1 | 4 | 2 | [Marvel Entertainment](https://www.youtube.com/channel/UCvC4D8onUfXzvjTOM-dBfEA) 51.8M |
-| Story voiceovers | 30 | 3 | 1 | 1 | 1 | [His Story](https://www.youtube.com/channel/UCrwSMlDM6FGLwHOtZ5JZpVA) 70.1M |
-| Viral clips | 30 | 5 | 0 | 5 | 1 | [Old Guy Energy](https://www.youtube.com/channel/UCdtRgIPFXT523wJ3RbLldVg) 28.6M |
-| Facts | 30 | 1 | 1 | 2 | 1 | [FACT RADAR](https://www.youtube.com/channel/UCwJIZwjvkGdns6XfZVktS6g) 67.7M |
-| Sports edits | 30 | 3 | 0 | 4 | 1 | [Hoopi](https://www.youtube.com/channel/UC9vYQzCT4NBe9MirJYh8N8A) 11.1M |
-| AI stories | 30 | 0 | 0 | 2 | 0 | [Ar Malik](https://www.youtube.com/channel/UC7LIgWqv40u3yBsxx3wMvlw) 8.9M |
+| Roblox | 70 | 34 | 5 | 28 | 16 | [Momokuy](https://www.youtube.com/channel/UC6P6vbdhbwOWYndwWiG6Q0A) 90.9M |
+| DIY & life hacks | 70 | 14 | 3 | 17 | 10 | [edwin agung](https://www.youtube.com/channel/UChiDw4_qOY15yjCNxzWt06g) 122.6M |
+| Gaming clips | 70 | 22 | 0 | 16 | 9 | [GelNox](https://www.youtube.com/channel/UC_MY4n95Q-2cQm4NmCoX5Yw) 42.3M |
+| Food & cooking | 70 | 7 | 1 | 14 | 5 | [Zack D. Films](https://www.youtube.com/channel/UCvz84_Q0BbvZThy75mbd-Dg) 153.5M |
+| Animal channels | 70 | 13 | 1 | 14 | 5 | [Funny dog 009](https://www.youtube.com/channel/UCHwf5Q22zDpEKIqmTac9dcQ) 86.2M |
+| Anime | 80 | 12 | 1 | 15 | 5 | [Zplunk](https://www.youtube.com/channel/UCdip0g4ULPiKnwReOtFR6pg) 71.3M |
+| Brainrot | 70 | 7 | 1 | 8 | 3 | [Ari Freewill](https://www.youtube.com/channel/UCz_8vZo3wL9kAekooFmCS8Q) 76.0M |
+| 2D animation | 70 | 10 | 1 | 4 | 2 | [Mario Friendly](https://www.youtube.com/channel/UCT5I2v187pMnzvA4ZqrQk6w) 53.5M |
+| Kids cartoons | 70 | 12 | 0 | 16 | 8 | [Kidi Fun](https://www.youtube.com/channel/UCKG_7KqdGT4YceIh-lCfNUA) 48.4M |
+| Viral clips | 70 | 9 | 0 | 12 | 6 | [Mark MirandaPLUS](https://www.youtube.com/channel/UC8kF34cu_5Dd7fPKanZqSWg) 49.8M |
+| Minecraft | 70 | 14 | 0 | 12 | 3 | [Wallibear](https://www.youtube.com/channel/UCQFREgqmtkYbI7o9xvEuA-g) 43.5M |
+| 3D animation | 70 | 6 | 1 | 9 | 3 | [Ss Toys Update ](https://www.youtube.com/channel/UCFZt9K5bc9vxjNzrGDsZs7g) 88.6M |
+| Movie clips & recaps | 70 | 4 | 1 | 9 | 4 | [Marvel Entertainment](https://www.youtube.com/channel/UCvC4D8onUfXzvjTOM-dBfEA) 53.2M |
+| Satisfying & ASMR | 70 | 9 | 0 | 11 | 4 | [SparklePaws / ASMR](https://www.youtube.com/channel/UC8f_Ag0gc3QyJrPuaOzJXNg) 34.6M |
+| Sports edits | 70 | 8 | 0 | 7 | 1 | [HeavenSentAe](https://www.youtube.com/channel/UCJGC-j1vb2ego6bLvcuE0hQ) 37.5M |
+| Story voiceovers | 65 | 4 | 1 | 2 | 1 | [His Story](https://www.youtube.com/channel/UCrwSMlDM6FGLwHOtZ5JZpVA) 68.0M |
+| Facts | 70 | 1 | 1 | 2 | 1 | [FACT RADAR](https://www.youtube.com/channel/UCwJIZwjvkGdns6XfZVktS6g) 73.8M |
+| AI stories | 70 | 2 | 0 | 3 | 1 | [Sadhna XYZ](https://www.youtube.com/channel/UC2iftDdvONCSPbyiWQ-XiiQ) 11.3M |

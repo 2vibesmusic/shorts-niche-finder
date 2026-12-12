@@ -1,24 +1,24 @@
-# Shorts niches — 2026-12-11
+# Shorts niches — 2026-12-12
 
 Open the dashboard for thumbnails and filters.
 
 | Niche | Channels | 10M+ (7d) | 50M+ (7d) | 50M+ (30d) | 100M+ (30d) | #1 this week |
 |---|---:|---:|---:|---:|---:|---|
-| Roblox | 70 | 34 | 5 | 28 | 16 | [Momokuy](https://www.youtube.com/channel/UC6P6vbdhbwOWYndwWiG6Q0A) 90.9M |
-| DIY & life hacks | 70 | 14 | 3 | 17 | 10 | [edwin agung](https://www.youtube.com/channel/UChiDw4_qOY15yjCNxzWt06g) 122.6M |
-| Gaming clips | 70 | 22 | 0 | 16 | 9 | [GelNox](https://www.youtube.com/channel/UC_MY4n95Q-2cQm4NmCoX5Yw) 42.3M |
-| Food & cooking | 70 | 7 | 1 | 14 | 5 | [Zack D. Films](https://www.youtube.com/channel/UCvz84_Q0BbvZThy75mbd-Dg) 153.5M |
-| Animal channels | 70 | 13 | 1 | 14 | 5 | [Funny dog 009](https://www.youtube.com/channel/UCHwf5Q22zDpEKIqmTac9dcQ) 86.2M |
-| Anime | 80 | 12 | 1 | 15 | 5 | [Zplunk](https://www.youtube.com/channel/UCdip0g4ULPiKnwReOtFR6pg) 71.3M |
-| Brainrot | 70 | 7 | 1 | 8 | 3 | [Ari Freewill](https://www.youtube.com/channel/UCz_8vZo3wL9kAekooFmCS8Q) 76.0M |
-| 2D animation | 70 | 10 | 1 | 4 | 2 | [Mario Friendly](https://www.youtube.com/channel/UCT5I2v187pMnzvA4ZqrQk6w) 53.5M |
-| Kids cartoons | 70 | 12 | 0 | 16 | 8 | [Kidi Fun](https://www.youtube.com/channel/UCKG_7KqdGT4YceIh-lCfNUA) 48.4M |
-| Viral clips | 70 | 9 | 0 | 12 | 6 | [Mark MirandaPLUS](https://www.youtube.com/channel/UC8kF34cu_5Dd7fPKanZqSWg) 49.8M |
-| Minecraft | 70 | 14 | 0 | 12 | 3 | [Wallibear](https://www.youtube.com/channel/UCQFREgqmtkYbI7o9xvEuA-g) 43.5M |
-| 3D animation | 70 | 6 | 1 | 9 | 3 | [Ss Toys Update ](https://www.youtube.com/channel/UCFZt9K5bc9vxjNzrGDsZs7g) 88.6M |
-| Movie clips & recaps | 70 | 4 | 1 | 9 | 4 | [Marvel Entertainment](https://www.youtube.com/channel/UCvC4D8onUfXzvjTOM-dBfEA) 53.2M |
-| Satisfying & ASMR | 70 | 9 | 0 | 11 | 4 | [SparklePaws / ASMR](https://www.youtube.com/channel/UC8f_Ag0gc3QyJrPuaOzJXNg) 34.6M |
-| Sports edits | 70 | 8 | 0 | 7 | 1 | [HeavenSentAe](https://www.youtube.com/channel/UCJGC-j1vb2ego6bLvcuE0hQ) 37.5M |
-| Story voiceovers | 65 | 4 | 1 | 2 | 1 | [His Story](https://www.youtube.com/channel/UCrwSMlDM6FGLwHOtZ5JZpVA) 68.0M |
-| Facts | 70 | 1 | 1 | 2 | 1 | [FACT RADAR](https://www.youtube.com/channel/UCwJIZwjvkGdns6XfZVktS6g) 73.8M |
-| AI stories | 70 | 2 | 0 | 3 | 1 | [Sadhna XYZ](https://www.youtube.com/channel/UC2iftDdvONCSPbyiWQ-XiiQ) 11.3M |
+| Roblox | 110 | 33 | 6 | 32 | 19 | [Gneef](https://www.youtube.com/channel/UC6QGWJuHd0Dv1tvC9ena3LQ) 171.1M |
+| DIY & life hacks | 110 | 26 | 4 | 32 | 14 | [edwin agung](https://www.youtube.com/channel/UChiDw4_qOY15yjCNxzWt06g) 104.4M |
+| Gaming clips | 110 | 21 | 1 | 20 | 11 | [Andra ST](https://www.youtube.com/channel/UCY-sz0a3Thwckn-nU9qRKmw) 50.1M |
+| Sports edits | 110 | 16 | 3 | 18 | 4 | [IShowSpeed](https://www.youtube.com/channel/UCWsDFcIhY2DBi3GB5uykGXA) 71.9M |
+| 2D animation | 110 | 17 | 1 | 7 | 3 | [Xenost ](https://www.youtube.com/channel/UC6VBobwMlMuAQPcc04ImdLQ) 111.8M |
+| Food & cooking | 110 | 11 | 1 | 18 | 7 | [Zack D. Films](https://www.youtube.com/channel/UCvz84_Q0BbvZThy75mbd-Dg) 136.2M |
+| Kids cartoons | 110 | 24 | 1 | 32 | 15 | [CurioVerse](https://www.youtube.com/channel/UCYP8f_gWCI6vM6clHn9myRg) 65.1M |
+| Animal channels | 110 | 15 | 1 | 23 | 8 | [Funny dog 009](https://www.youtube.com/channel/UCHwf5Q22zDpEKIqmTac9dcQ) 97.8M |
+| Viral clips | 110 | 12 | 2 | 19 | 7 | [Mark MirandaPLUS](https://www.youtube.com/channel/UC8kF34cu_5Dd7fPKanZqSWg) 56.9M |
+| Anime | 120 | 15 | 1 | 20 | 5 | [Zplunk](https://www.youtube.com/channel/UCdip0g4ULPiKnwReOtFR6pg) 59.0M |
+| Minecraft | 110 | 16 | 0 | 17 | 5 | [Miss Bella](https://www.youtube.com/channel/UC4_04fQJkuqAaf9bs2LPWHQ) 45.9M |
+| 3D animation | 110 | 9 | 1 | 11 | 4 | [Ss Toys Update ](https://www.youtube.com/channel/UCFZt9K5bc9vxjNzrGDsZs7g) 108.5M |
+| Satisfying & ASMR | 110 | 10 | 1 | 16 | 4 | [RAFA O EGGMAN](https://www.youtube.com/channel/UCDQz3xDezTQCoIISDdDZlBA) 61.7M |
+| Movie clips & recaps | 110 | 7 | 2 | 10 | 4 | [Marvel Entertainment](https://www.youtube.com/channel/UCvC4D8onUfXzvjTOM-dBfEA) 54.6M |
+| Facts | 110 | 5 | 1 | 10 | 2 | [IGN](https://www.youtube.com/channel/UCKy1dAqELo0zrOtPkf0eTMw) 62.3M |
+| Brainrot | 110 | 6 | 0 | 9 | 3 | [John Casterline](https://www.youtube.com/channel/UCE7spuKzxP1k8A-XucxxUAQ) 48.4M |
+| Story voiceovers | 105 | 5 | 1 | 4 | 1 | [His Story](https://www.youtube.com/channel/UCrwSMlDM6FGLwHOtZ5JZpVA) 72.9M |
+| AI stories | 110 | 1 | 0 | 4 | 1 | [Flying Bird](https://www.youtube.com/channel/UCdng3-meDO31DTaynzmuOiw) 16.4M |

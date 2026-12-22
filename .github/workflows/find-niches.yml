@@ -1,4 +1,4 @@
-name: Find viral Shorts niches
+name: Find YouTube niches
 
 on:
   schedule:
@@ -15,8 +15,14 @@ on:
         description: "Keywords searched per niche this run"
         default: "2"
       quota_budget:
-        description: "API units this run may use (free limit is 10000 a day)"
+        description: "API units this run may use, searches not included (free limit is 10000 a day)"
         default: "9500"
+      search_budget:
+        description: "Searches this run may use (free limit is 100 a day)"
+        default: "95"
+      year_scans:
+        description: "Channels whose last 12 months are read this run"
+        default: "300"
       region:
         description: "Region code like US or IN (empty = worldwide)"
         default: ""
@@ -31,7 +37,7 @@ concurrency:
 jobs:
   find:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
@@ -50,6 +56,8 @@ jobs:
           RESET: ${{ inputs.reset }}
           KEYWORDS_PER_RUN: ${{ inputs.keywords_per_run }}
           QUOTA_BUDGET: ${{ inputs.quota_budget }}
+          SEARCH_BUDGET: ${{ inputs.search_budget }}
+          YEAR_SCANS: ${{ inputs.year_scans }}
         run: python finder.py
 
       - name: Show report in the run summary

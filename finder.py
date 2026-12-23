@@ -643,6 +643,12 @@ def keep_best(chans):
 
 
 # ------------------------------------------------------------ main
+def already_ran(meta, now=NOW):
+    """True when a full run was already done since YouTube's quota reset (midnight Pacific, taken as UTC-8 all year)."""
+    quota_day = lambda t: (t - timedelta(hours=8)).date()
+    return bool(meta.get("run_at")) and quota_day(ts(meta["run_at"])) == quota_day(now) and meta.get("quota", {}).get("main", 0) > BUDGET["main"] / 2
+
+
 def main():
     rebuild = "--rebuild" in sys.argv
     if not API_KEY and not rebuild:
@@ -651,6 +657,9 @@ def main():
     local = load_json(ROOT / "countries.json", {}).get("local", {})
     words = {n["id"]: niche_words(n, local) for n in niches}
     prev = load_json(OUT / "latest.json", {"niches": []})
+    if os.environ.get("EVENT") == "schedule" and already_ran(prev.get("meta", {})):
+        print("A full run was already done on today's quota; skipping the scheduled one", flush=True)
+        return
     state = load_json(OUT / "state.json", {})
     state.setdefault("cursor", {})
     track = load_json(OUT / "track.json", None)

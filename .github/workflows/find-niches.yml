@@ -40,6 +40,8 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # a queued run must start from the newest results
 
       - uses: actions/setup-python@v5
         with:
@@ -51,6 +53,7 @@ jobs:
       - name: Run finder
         env:
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          EVENT: ${{ github.event_name }}
           REGION: ${{ inputs.region }}
           ONLY: ${{ inputs.only }}
           RESET: ${{ inputs.reset }}

@@ -59,6 +59,14 @@ class Finder(unittest.TestCase):
         self.assertTrue({"long", "young"} <= ids)
         self.assertEqual(len(ids), f.MAX_POOL + 2)
 
+    def test_scheduled_run_skips_only_on_the_same_quota_day(self):
+        now = f.ts("2026-12-23T12:00:00Z")
+        full = {"run_at": "2026-12-23T08:12:00+00:00", "quota": {"main": 8000}}
+        self.assertTrue(f.already_ran(full, now))
+        self.assertFalse(f.already_ran({**full, "run_at": "2026-12-23T07:30:00+00:00"}, now))
+        self.assertFalse(f.already_ran({**full, "quota": {"main": 50}}, now))
+        self.assertFalse(f.already_ran({"run_at": "2026-12-23T08:12:00+00:00", "quota_used": 9500}, now))
+
     def test_searches_fit_the_free_quota(self):
         niches = f.json.loads((f.ROOT / "niches.json").read_text(encoding="utf-8"))
         topics = [{"term": f"t{i}", "known": False} for i in range(20)]

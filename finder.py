@@ -51,7 +51,8 @@ def env_int(name, default):
 API_KEY = os.environ.get("YT_API_KEY", "").strip()
 ONLY = {x.strip() for x in os.environ.get("ONLY", "").split(",") if x.strip()}    # e.g. "anime,roblox"
 RESET = {x.strip() for x in os.environ.get("RESET", "").split(",") if x.strip()}  # niches whose old pool is cleared
-KEYWORDS_PER_RUN = env_int("KEYWORDS_PER_RUN", 2)  # worldwide Shorts keywords per niche per run (rotating)
+KEYWORDS_PER_RUN = env_int("KEYWORDS_PER_RUN", 1)  # worldwide Shorts keywords per niche per run (rotating)
+LONG_PER_RUN = env_int("LONG_PER_RUN", 2)          # the same for long-form
 COUNTRIES_PER_RUN = env_int("COUNTRIES_PER_RUN", 2)
 EXPLORE_PER_RUN = env_int("EXPLORE_PER_RUN", 5)    # rising topics searched per run
 NEW_PER_NICHE = env_int("NEW_PER_NICHE", 40)       # new channels measured per niche per run
@@ -217,13 +218,13 @@ def plan_searches(niches, state, topics):
         cur[key] = (start + n) % len(kws)
         return [kws[(start + i) % len(kws)] for i in range(min(n, len(kws)))]
 
-    for n in niches:
-        for j, q in enumerate(take(n["id"], n["keywords"], KEYWORDS_PER_RUN)):
-            plan.append((n["id"], q, "short", 7 if j == 0 else 30, REGION, ""))
     turn = state["long_turn"] = state.get("long_turn", 0) + 1
     for n in niches:
-        for q in take("long:" + n["id"], n["keywords"], 1):
-            plan.append((n["id"], q, "medium" if turn % 2 else "long", 30, REGION, ""))
+        for j, q in enumerate(take(n["id"], n["keywords"], KEYWORDS_PER_RUN)):
+            plan.append((n["id"], q, "short", 7 if (turn + j) % 2 else 30, REGION, ""))
+    for n in niches:
+        for j, q in enumerate(take("long:" + n["id"], n["keywords"], LONG_PER_RUN)):
+            plan.append((n["id"], q, "medium" if (turn + j) % 2 else "long", 30, REGION, ""))
 
     geo = load_json(ROOT / "countries.json", {})
     lands = geo.get("countries", [])
@@ -565,13 +566,14 @@ def cid_of(ch):
 
 
 # ------------------------------------------------------------ analysis (needs no API)
-GENERIC = set("funny video videos cute animated story stories clips moments crazy best facts baby easy tips tricks true ideas short shorts viral "
+GENERIC = set("funny video videos cute animated story stories clips moments crazy best baby easy tips tricks true ideas short shorts viral "
               "challenge animation edit highlights home kids songs time first".split())
 
 
 def niche_words(n, local):
     text = " ".join([n["name"], *n["keywords"], *(t.get(n["id"], "") for t in local.values())]).lower()
-    return {w for w in re.findall(r"\w+", text) if len(w) > 2 and w not in GENERIC and w not in STOP}
+    words = {w for w in re.findall(r"\w+", text) if len(w) > 2 and w not in GENERIC and w not in STOP}
+    return {w[:-1] if len(w) > 4 and w.isascii() and w.endswith("s") and not w.endswith("ss") else w for w in words}
 
 
 def enrich(ch, words, points):
@@ -621,11 +623,11 @@ def find_topics(pool, niches, local):
         small = [c for c in cs if (c.get("subscribers") or 0) < 100_000 or c["channel_age_days"] <= 365]
         wins = [c for c in small if views_28(c) >= 5_000_000]
         pairs = [(c["growth"]["g7"], c["growth"]["gp"]) for c in cs if c.get("growth", {}).get("gp", 0) > 0]
-        mom = round(median(a / b for a, b in pairs), 2) if len(pairs) >= 3 else None
+        mom = round(median(a / b for a, b in pairs), 2) if len(pairs) >= 5 else None
         med = median(views_28(c) for c in cs)
         score = 45 * len(wins) / (len(cs) + 2) + 30 * min(1, max(0, math.log10(max(med, 1)) - 6) / 2) + 25 * min(1, max(0, (mom or 1) - 0.7) / 0.6)
         out.append({"term": names[k].most_common(1)[0][0], "score": round(score), "channels": len(cs), "small": len(small), "wins": len(wins),
-                    "new": sum(c["channel_age_days"] <= 90 for c in cs), "med": round(med), "mom": mom, "known": k in known,
+                    "new": sum(c["channel_age_days"] <= 90 for c in cs), "med": round(med), "mom": mom, "pairs": len(pairs), "known": k in known,
                     "niches": [n for n, _ in Counter(n for n, _ in chans.values()).most_common(3)],
                     "ids": [c for c, _ in sorted(chans.items(), key=lambda x: -views_28(x[1][1]))[:12]]})
     out.sort(key=lambda t: (-t["score"], -t["channels"]))
@@ -693,7 +695,8 @@ def main():
                            "views_7d": sum(c.get("views_7d", 0) for c in chans[:20])})
     out_niches.sort(key=lambda n: n["views_7d"], reverse=True)
     meta = {"run_at": prev.get("meta", {}).get("run_at") if rebuild else NOW.isoformat(timespec="seconds"),
-            "quota": dict(used), "partial": bool(exhausted & {"main"}), "region": REGION or "worldwide", "channels": len(kept),
+            "quota": prev.get("meta", {}).get("quota", {}) if rebuild else dict(used),
+            "partial": bool(prev.get("meta", {}).get("partial")) if rebuild else bool(exhausted & {"main"}), "region": REGION or "worldwide", "channels": len(kept),
             "note": "views in a window = current views of the videos uploaded in that window; growth = real change of the channel's total views"}
     result = {"meta": meta, "topics": find_topics(kept, niches, local), "niches": out_niches}
     track = {k: thin(p) for k, p in track.items() if k in kept or (len(p) > 2 and TODAY - p[-1][0] < 45)}

@@ -67,6 +67,12 @@ class Finder(unittest.TestCase):
         self.assertFalse(f.already_ran({**full, "quota": {"main": 50}}, now))
         self.assertFalse(f.already_ran({"run_at": "2026-12-23T08:12:00+00:00", "quota_used": 9500}, now))
 
+    def test_on_topic_matches_singular_and_skips_news(self):
+        words = f.niche_words({"id": "facts", "name": "Facts", "keywords": ["history facts", "did you know"]}, {})
+        ch = lambda name: {"channel": name, "channel_created": "2020-01-01"}
+        self.assertTrue(f.enrich(ch("The Fact"), words, [])["on_topic"])
+        self.assertFalse(f.enrich(ch("CNN"), words, [])["on_topic"])
+
     def test_searches_fit_the_free_quota(self):
         niches = f.json.loads((f.ROOT / "niches.json").read_text(encoding="utf-8"))
         topics = [{"term": f"t{i}", "known": False} for i in range(20)]

@@ -203,7 +203,7 @@ a.mini:hover{color:var(--red)}
   <div class="seg" role="group" aria-label="Time window"><button data-win="7" aria-pressed="false">7 days</button><button data-win="28" aria-pressed="true">28 days</button><button data-win="90" aria-pressed="false">3 months</button><button data-win="365" aria-pressed="false">1 year</button></div>
   <select id="land" class="ctl" aria-label="Country"></select>
   <select id="type" class="ctl only-c" aria-label="Kind of channel">
-    <option value="">All channels</option><option value="fast">Growing fast</option><option value="ever">Evergreen</option><option value="new">New: under 90 days old</option><option value="year">Under 1 year old</option><option value="small">Small: under 100K subs</option><option value="found">Found in the last 7 days</option><option value="topic">Clearly on topic</option>
+    <option value="">All channels</option><option value="fast">Growing fast</option><option value="ever">Evergreen</option><option value="new">New: under 90 days old</option><option value="year">Under 1 year old</option><option value="small">Small: under 100K subs</option><option value="found">Found in the last 7 days</option><option value="all">Include loosely related</option>
   </select>
   <select id="min" class="ctl only-c" aria-label="Views">
     <option value="0">Any views</option><option value="1000000"></option><option value="10000000"></option><option value="50000000"></option><option value="100000000"></option><option value="500000000"></option></select>
@@ -221,7 +221,7 @@ a.mini:hover{color:var(--red)}
     <p class="meta"><b>Views in a window</b> are the current views of the videos a channel uploaded in that window. YouTube does not publish daily views of other people's channels.</p>
     <p class="meta"><b>Views gained</b> is different: it is the real change in the channel's total views between daily snapshots, old videos included. Subscriber counts from YouTube are rounded to three digits.</p>
     <p class="meta"><b>Evergreen</b> needs two things: most new views come from videos older than about a month, and the channel had views in most months of the year. Until a channel has 3 weeks of snapshots it is judged on its months only and marked "early read".</p>
-    <p class="meta"><b>Scope score</b> (0–100) = demand 30, room for new channels 25, momentum 20, competition 15, evergreen 10. Parts without enough data are left out and the rest is re-weighted. It is an estimate from the channels this tool found. The tool searches for the most-viewed videos, so it sees winners more than failures. Use it to compare niches, not as a promise of views.</p>
+    <p class="meta"><b>Scope score</b> (0–100) = demand 30, room for new channels 25, momentum 20, competition 15, evergreen 10. It uses only channels whose titles or tags match the niche, and for long-form only those with 100K+ long-form views in 28 days. Momentum is compared with all tracked channels, because the tool finds channels at their peak and most slow down afterwards. Parts without enough data are left out and the rest is re-weighted. It is an estimate from the channels this tool found. The tool searches for the most-viewed videos, so it sees winners more than failures. Use it to compare niches, not as a promise of views.</p>
     <p class="meta"><b>Country</b> is what the channel set on YouTube; many leave it empty. <b>Faceless</b> is an automatic guess from sample frames, so check by eye. Videos up to 3 minutes count as Shorts.</p>
   </details>
   <details>
@@ -344,7 +344,11 @@ let FIRST = '';
 const TOP = m => m >= 5e8 ? Infinity : m >= 1e8 ? 5e8 : m >= 5e7 ? 1e8 : m >= 1e7 ? 5e7 : m >= 1e6 ? 1e7 : Infinity;
 const BAND = m => TOP(m) === Infinity ? fmt(m) + '+' : fmt(m) + '–' + fmt(TOP(m));
 const IN = (c, m) => !m || (V(c) >= m && V(c) < TOP(m));
-const KIND = {'':() => true, fast, ever:c => !!ever(c), new:c => c.channel_age_days <= 90, year:c => c.channel_age_days <= 365, small:c => c.subscribers != null && c.subscribers < 1e5, found:isNewFind, topic:c => c.on_topic !== false};
+const KIND = {'':() => true, fast:c => fast(c) && speaks(c, st.fmt), ever:c => !!ever(c), new:c => c.channel_age_days <= 90, year:c => c.channel_age_days <= 365, small:c => c.subscribers != null && c.subscribers < 1e5, found:isNewFind, all:() => true};
+const onTopic = c => c.on_topic !== false || c._n.id === 'discovered';
+// growth covers all formats, so it only speaks for the format that brings most of a channel's views
+const speaks = (c, f) => f === 'b' || c.long_28d == null || (f === 'l') === (c.long_28d >= (c.views_28d ?? c.views_30d ?? 0));
+let BASE = null;                                  // typical change of all tracked channels
 const base = cs => cs.filter(c => (!st.land || (st.land === '-' ? !c.country : c.country === st.land)) && (!st.face || c.faceless === 'Faceless'));
 const pass = (cs, noMin) => { const q = st.q.trim().toLowerCase(); return base(cs).filter(c => V(c) > 0 && KIND[st.type](c) && (noMin || IN(c, st.min)) && (!st.star || stars.has(c._key)) && (!q || c._text.includes(q))); };
 
@@ -364,14 +368,14 @@ const lg = (x, lo, hi) => lin(Math.log10(Math.max(x, 1)), Math.log10(lo), Math.l
 // ---------- scope of a niche, always judged on 28 days
 const HIT = f => f === 'l' ? 1e6 : 5e6;
 function scope(n, f = st.fmt) {
-  const cs = base(n.channels).filter(c => V(c, f, 28) > 0), views = c => V(c, f, 28);
+  const cs = base(n.channels).filter(c => onTopic(c) && V(c, f, 28) > (f === 'l' ? 1e5 : 0)), views = c => V(c, f, 28);
   const o = {n:cs.length, cs, parts:[], score:null};
   if (n.id === 'discovered' || cs.length < 8) return o;
   o.med = med(cs.map(views));
   const hits = cs.filter(c => views(c) >= HIT(f)), sm = hits.filter(small);
   o.hits = hits.length; o.sm = sm.length; o.young = hits.filter(c => c.channel_age_days <= 90).length;
   o.newMed = med(cs.filter(c => c.channel_age_days <= 365).map(views));
-  const pairs = cs.map(ratio).filter(x => x != null); o.mom = pairs.length >= 8 ? med(pairs) : null; o.momN = pairs.length;
+  const pairs = cs.filter(c => speaks(c, f)).map(ratio).filter(x => x != null); o.mom = pairs.length >= 8 ? med(pairs) : null; o.momN = pairs.length;
   o.subs = med(cs.map(c => c.subscribers)); o.upl = med(cs.map(c => N(c, f, 28) / 4));
   const vs = cs.map(views).sort((a, b) => b - a), tot = sum(vs); o.top5 = sum(vs.slice(0, 5)) / tot;
   const sh = cs.map(share).filter(x => x != null); o.share = sh.length >= 8 ? med(sh) : null;
@@ -379,7 +383,7 @@ function scope(n, f = st.fmt) {
   const P = (name, w, v, why) => o.parts.push({name, w, v:v == null ? null : Math.round(v), why});
   P('Demand', 30, f === 'l' ? lg(o.med, 3e5, 3e7) : lg(o.med, 3e6, 1e8), `A typical channel here got ${fmt(o.med)} views in 28 days`);
   P('Room for new', 25, hits.length >= 5 ? lin(sm.length / hits.length, .15, .7) : null, hits.length >= 5 ? `${sm.length} of the ${hits.length} channels over ${fmt(HIT(f))} are under 1 year old or under 100K subs` : 'Too few big channels to judge');
-  P('Momentum', 20, o.mom == null ? null : lin(o.mom, .6, 1.3), o.mom == null ? 'Needs 2 weeks of daily snapshots for more channels' : `Typical channel gained ${chg(o.mom)} views this week against the week before (${o.momN} channels)`);
+  P('Momentum', 20, o.mom == null ? null : lin(o.mom / (BASE || 1), .7, 1.3), o.mom == null ? `Needs 2 weeks of daily snapshots from at least 8 ${f === 'b' ? '' : FMT[f] + ' '}channels, has ${o.momN}` : `Views gained this week against the week before: ${chg(o.mom)} for a typical channel (${o.momN} measured). All niches: ${chg(BASE)}`);
   P('Low competition', 15, .4 * (100 - lg(o.subs || 1, 3e4, 2e6)) + .35 * (100 - lin(o.upl, 3, 14)) + .25 * (100 - lin(o.top5, .15, .5)), `Typical rival: ${fmt(o.subs)} subs, ${o.upl.toFixed(o.upl < 3 ? 1 : 0)} uploads a week. Top 5 take ${Math.round(o.top5*100)}% of views`);
   P('Evergreen', 10, o.share == null ? null : lin(o.share, .2, .85), o.share == null ? 'Needs 3 weeks of daily snapshots' : `${Math.round(o.share*100)}% of new views come from older videos`);
   const have = o.parts.filter(p => p.v != null), w = sum(have.map(p => p.w));
@@ -388,10 +392,11 @@ function scope(n, f = st.fmt) {
   [o.cls, o.verdict] = o.score >= 65 ? ['good', 'Good scope'] : o.score >= 50 ? ['mid', 'Possible, with a sharp angle'] : ['bad', 'Hard to enter now'];
   return o;
 }
-const trend = o => o.mom == null ? 'Not enough snapshots yet' : o.mom >= 1.1 ? 'Rising ' + chg(o.mom) : o.mom >= .85 ? 'Steady ' + chg(o.mom) : 'Cooling ' + chg(o.mom);
+const trend = o => o.mom == null ? 'Not enough snapshots yet' : o.mom >= 1.05 ? 'Rising ' + chg(o.mom) : o.mom >= .9 ? 'Steady ' + chg(o.mom) : 'Cooling ' + chg(o.mom);
 function answers(o) {
   const lasts = o.mom == null ? 'Too early to say. Every daily run adds a snapshot, and this answer needs two weeks of them.'
-    : (o.mom >= 1.1 ? 'Views are rising right now. ' : o.mom >= .85 ? 'Views are holding steady. ' : 'Views are falling this week, so wait for another week or two before starting. ')
+    : (o.mom >= 1.05 ? 'Views are rising right now. ' : o.mom >= .9 ? 'Views are holding steady. ' : 'Views are falling this week, so wait for another week or two before starting. ')
+      + (o.mom < 1.05 && o.mom >= BASE * 1.05 ? 'That is better than most niches here. ' : '')
       + (o.share == null ? 'Whether old videos keep earning is not known yet.' : o.share >= .6 ? 'Old videos keep earning, so views should last even if the trend slows.' : 'Most views come from fresh uploads, so you would have to keep posting.');
   const rate = o.hits ? o.sm / o.hits : 0;
   const grow = `${o.sm} small or young channels already pass ${fmt(HIT(st.fmt))} views in 28 days${o.young ? `, ${o.young} of them under 90 days old` : ''}. ` + (rate >= .5 ? 'New channels break through often here.' : rate >= .3 ? 'New channels do break through, but older ones hold most of the space.' : 'Established channels hold this niche.');
@@ -422,6 +427,7 @@ function load(d, sampleFlag) {
     c._text = [c.channel, c.handle, ...(c.keywords||[]), ...(c.terms||[]), ...(c.top_shorts||[]).concat(c.top_long||[]).map(s => s.title)].join(' ').toLowerCase();
     ALL.push(c); BY.set(c.id, c);
   }));
+  BASE = med(ALL.map(ratio));
   FIRST = ALL.reduce((a, c) => c.first_seen && (!a || c.first_seen < a) ? c.first_seen : a, '');
   const cc = {}; ALL.forEach(c => { if (c.country) cc[c.country] = (cc[c.country] || 0) + 1; });
   const none = ALL.filter(c => !c.country).length, known = Object.keys(cc).length;
@@ -494,7 +500,7 @@ function home() {
   page('home', 'home');
   const part = (o, i) => o.parts[i] && o.parts[i].v != null ? o.parts[i].v : -1;
   const key = {scope:r => -(r.o.score ?? -1), views:r => -r.v, mom:r => -(r.o.mom ?? -1), room:r => -part(r.o, 1), comp:r => -part(r.o, 3)}[st.sort];
-  const ranked = D.niches.map(n => { const o = scope(n), t = base(n.channels).filter(c => V(c) > 0).sort((a, b) => V(b) - V(a)).slice(0, 20); return {n, o, t, v:sum(t.map(c => V(c)))}; }).sort((a, b) => key(a) - key(b) || b.v - a.v);
+  const ranked = D.niches.map(n => { const o = scope(n), t = base(n.channels).filter(c => onTopic(c) && V(c) > 0).sort((a, b) => V(b) - V(a)).slice(0, 20); return {n, o, t, v:sum(t.map(c => V(c)))}; }).sort((a, b) => key(a) - key(b) || b.v - a.v);
   const by = f => ranked.slice().sort((a, b) => f(b) - f(a))[0], s = by(r => r.o.score ?? -1), v = by(r => r.v), m = by(r => r.o.mom ?? -1), e = by(r => part(r.o, 1));
   $('#h1').textContent = s && s.o.score != null ? `${s.n.name} has the best scope right now: ${s.o.score} out of 100` : 'Not enough channels for these filters';
   $('#rule').textContent = `${D.niches.length} niches scored for ${picked()}. The score weighs demand, room for new channels, momentum, competition and how long videos keep earning. ${when()} ${missing(ALL)}`;
@@ -503,7 +509,7 @@ function home() {
   $('#view').innerHTML = `<div class="grid">${ranked.map((r, i) => {
     const o = r.o, shots = r.t.slice(0, 4).map(c => [c, vids(c)[0]]).filter(x => x[1]);
     return `<a class="card" href="#${r.n.id}"><div class="hd"><span class="no d">${i+1}</span><h2>${esc(r.n.name)}</h2><span class="go">Open →</span></div>
-      ${o.score == null ? `<p class="meta">${r.n.id === 'discovered' ? 'Channels found through rising topics that are not a niche yet.' : `Only ${plural(o.n, 'channel')} match these filters, too few to score.`}</p>` : `<div class="sc"><span class="d">${o.score}</span><small>out of 100</small></div><div class="vd ${o.cls}">${o.verdict}</div>
+      ${o.score == null ? `<p class="meta">${r.n.id === 'discovered' ? 'Channels found through rising topics that are not a niche yet.' : `Only ${plural(o.n, 'channel')} clearly on this topic match these filters, too few to score.`}</p>` : `<div class="sc"><span class="d">${o.score}</span><small>out of 100</small></div><div class="vd ${o.cls}">${o.verdict}</div>
       <dl class="facts"><div><dt>Typical channel, 28 days</dt><dd>${fmt(o.med)} views</dd></div><div><dt>This week</dt><dd>${esc(trend(o))}</dd></div><div><dt>Small or new winners</dt><dd>${o.sm} of ${o.hits}</dd></div><div><dt>Typical rival</dt><dd>${fmt(o.subs)} subs</dd></div></dl>`}
       <div class="col">${shots.map(([c, s]) => { const fb = art(hash(c.channel), c._hue); return `<div class="th"><img loading="lazy" alt="" src="${esc(vpic(s) || fb)}" data-fb="${esc(fb)}"><b>${fmt(s.views)}</b></div>`; }).join('')}</div>
       <div class="ft"><span class="avs">${r.t.slice(0,5).map(c => avatar(c, '')).join('')}</span><span>${fmt(r.v)} views, top 20, ${winTxt()}</span></div></a>`;
@@ -512,13 +518,15 @@ function home() {
 
 let LIST = [];
 function list(cs, nm) {
+  const off = nm || st.type === 'all' ? 0 : base(cs).filter(c => !onTopic(c) && V(c) > 0).length;
+  if (off) cs = cs.filter(onTopic);
   counts(cs);
   const f = pass(cs).sort((a, b) => ORDER[st.sort](a) - ORDER[st.sort](b) || V(b) - V(a)), max = Math.max(...f.map(c => V(c)), 1); LIST = f;
   const show = f.slice(0, st.shown);
   $('#count').textContent = `${plural(f.length, 'channel')}`;
   const why = st.type === 'fast' ? 'Growth needs a week or more of snapshots, so new channels appear here a few days later.' : st.type === 'ever' ? 'Evergreen needs a year scan. About 300 channels are read every day.' : st.type === 'found' ? 'New finds appear after each daily run.' : missing(cs);
-  return f.length ? show.map((c, i) => row(c, i + 1, max, nm ? c._n : null)).join('') + (f.length > show.length ? `<div class="empty"><button class="pill" id="more">Show more (${f.length - show.length} left)</button></div>` : '')
-    : `<div class="empty">No channel matches these filters.${why ? '<br>' + esc(why) : ''}<br><button class="pill" id="reset">Clear filters</button></div>`;
+  return (off ? `<p class="hint">${plural(off, 'channel')} only loosely related to this niche ${off === 1 ? 'is' : 'are'} hidden. Pick "Include loosely related" to see them.</p>` : '') + (f.length ? show.map((c, i) => row(c, i + 1, max, nm ? c._n : null)).join('') + (f.length > show.length ? `<div class="empty"><button class="pill" id="more">Show more (${f.length - show.length} left)</button></div>` : '')
+    : `<div class="empty">No channel matches these filters.${why ? '<br>' + esc(why) : ''}<br><button class="pill" id="reset">Clear filters</button></div>`);
 }
 
 function channels() {
@@ -537,7 +545,7 @@ function niche(n) {
   $('#h1').textContent = n.name;
   $('#rule').textContent = `Scored for ${picked()}${n.keywords && n.keywords.length ? '. Found by searching ' + n.keywords.slice(0, 8).map(k => '"' + k + '"').join(', ') : ''}. ${when()} ${missing(n.channels)}`;
   $('#figs').innerHTML = '';
-  const panel = o.score == null ? `<div class="sec"><h2>No scope score</h2><p class="rule">${n.id === 'discovered' ? 'This list mixes many topics, so it has no single score.' : `Only ${plural(o.n, 'channel')} match these filters and a score needs at least 8.`}</p></div>` : `<section class="panel">
+  const panel = o.score == null ? `<div class="sec"><h2>No scope score</h2><p class="rule">${n.id === 'discovered' ? 'This list mixes many topics, so it has no single score.' : `Only ${plural(o.n, 'channel')} clearly on this topic match these filters and a score needs at least 8.`}</p></div>` : `<section class="panel">
     <div><div class="big d">${o.score}</div><p class="vd ${o.cls}">${o.verdict}</p><p class="meta">Scope score out of 100. Confidence: ${o.sure.toLowerCase()}, from ${plural(o.n, 'channel')}.</p></div>
     <div>${o.parts.map(p => `<div class="pt"><b>${p.name}</b><div class="trk"><i style="width:${p.v || 0}%"></i></div><span class="n">${p.v ?? '–'}</span><span class="why">${esc(p.why)}</span></div>`).join('')}</div>
     <div class="qa">${answers(o).map(([q, a]) => `<div><h3>${q}</h3><p>${esc(a)}</p></div>`).join('')}</div></section>`;

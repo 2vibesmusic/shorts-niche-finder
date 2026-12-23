@@ -20,7 +20,7 @@ Dashboard: https://2vibesmusic.github.io/shorts-niche-finder/
 | Low competition | 15 | rivals' subscribers, uploads per week, share of the top 5 |
 | Evergreen | 10 | share of new views that come from older videos |
 
-65+ is good scope, 50–64 possible, under 50 hard. It is an estimate for comparing niches, not a promise: the tool searches for the most-viewed videos, so it sees winners more than failures.
+65+ is good scope, 50–64 possible, under 50 hard. Only channels that clearly match the niche count, and momentum is compared with all tracked channels. It is an estimate for comparing niches, not a promise: the tool searches for the most-viewed videos, so it sees winners more than failures.
 
 ## Files
 - `niches.json`: niches and search keywords. Add a niche here and the next run fills it.
@@ -35,7 +35,7 @@ Dashboard: https://2vibesmusic.github.io/shorts-niche-finder/
 3. **Run:** Actions → *Find YouTube niches* → Run workflow.
 
 ## Each daily run
-1. About 95 searches: worldwide Shorts, worldwide long-form, two countries in their own language, and 5 rising topics.
+1. About 95 searches: worldwide Shorts, twice as many worldwide long-form, two countries in their own language, and 5 rising topics.
 2. A snapshot of every channel's total views and subscribers. Growth is the difference between snapshots.
 3. Views of the videos uploaded in the last 30 days, for as many channels as the quota allows, oldest numbers first.
 4. A 12-month scan of 300 channels, biggest first. Every channel is scanned again after 28 days.

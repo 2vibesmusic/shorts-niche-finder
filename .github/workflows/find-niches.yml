@@ -12,8 +12,8 @@ on:
         description: "Clear the saved channels of these niche ids first"
         default: ""
       keywords_per_run:
-        description: "Keywords searched per niche this run"
-        default: "2"
+        description: "Shorts keywords searched per niche this run (long-form always gets 2)"
+        default: "1"
       quota_budget:
         description: "API units this run may use, searches not included (free limit is 10000 a day)"
         default: "9500"

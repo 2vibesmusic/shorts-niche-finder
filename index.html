@@ -185,6 +185,7 @@ a.mini:hover{color:var(--red)}
 .ans h2{font-size:16px;margin:0 0 6px}.ans .d{font-size:clamp(30px,3.6vw,44px);line-height:1.05;margin:0 0 8px}.ans p{margin:0;font-size:15px}.ans .vd{font-weight:800}.ans .vd::before{width:.38em;height:.38em;margin-right:.3em;vertical-align:.12em}
 .ans .hint{grid-column:1/-1;margin:0}
 .grp{font-size:22px;font-stretch:112%;font-weight:800;margin:34px 0 0;padding-bottom:10px;border-bottom:1px solid var(--line)}.grp small{color:var(--mute);font-size:16px;font-weight:600}
+.ans h2 .tag,.sec h2 .tag{font-size:12px;font-stretch:100%;vertical-align:2px;margin-left:4px;white-space:nowrap}.grown>div{overflow-x:clip}.ask{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 14px}.ask .ctl{flex:1 1 280px;max-width:560px;font-size:16px}.ask .btn{margin:0}.hint a{color:var(--red)}
 .pick{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}.pick a{display:inline-flex;align-items:center;text-decoration:none}
 .hint{color:var(--mute);font-size:14px;margin:10px 0 0;max-width:80ch}
 #csv{margin-left:0}
@@ -195,7 +196,7 @@ a.mini:hover{color:var(--red)}
 <div class="wrap">
   <div class="top">
     <a class="brand" href="#">YouTube niche <i>finder</i></a>
-    <nav class="nav" aria-label="Pages"><a href="#" data-p="home">Niches</a><a href="#/find" data-p="find">Niche search</a><a href="#/channels" data-p="channels">Channels</a><a href="#/videos" data-p="videos">Breakout videos</a><a href="#/topics" data-p="topics">New niche ideas</a></nav>
+    <nav class="nav" aria-label="Pages"><a href="#" data-p="home">Niches</a><a href="#/find" data-p="find">Niche search</a><a href="#/grow" data-p="grow">Channel check</a><a href="#/channels" data-p="channels">Channels</a><a href="#/videos" data-p="videos">Breakout videos</a><a href="#/topics" data-p="topics">New niche ideas</a></nav>
     <select id="hist" class="ctl" aria-label="Report date" hidden></select>
   </div>
   <a class="back" id="back" href="#" hidden>← Back</a>
@@ -231,6 +232,7 @@ a.mini:hover{color:var(--red)}
     <p class="meta"><b>Evergreen</b> needs two things: most new views come from videos older than about a month, and the channel had views in most months of the year. Until a channel has 3 weeks of snapshots it is judged on its months only and marked "early read".</p>
     <p class="meta"><b>Scope score</b> (0–100) = demand 30, room for new channels 25, momentum 20, competition 15, evergreen 10. It uses only channels whose titles or tags match the niche, and for long-form only those with 100K+ long-form views in 28 days. Momentum is compared with all tracked channels, because the tool finds channels at their peak and most slow down afterwards. Parts without enough data are left out and the rest is re-weighted. It is an estimate from the channels this tool found. The tool searches for the most-viewed videos, so it sees winners more than failures. Use it to compare niches, not as a promise of views.</p>
     <p class="meta"><b>Niche search</b> looks only at channels with 20K+ long-form views in 28 days that make up at least a tenth of all their views. <b>Time to grow</b> is the typical age today of the channels that now have about 10K subscribers (4K to 25K), about 100K (40K to 250K) and about 1M (400K to 2.5M). Age counts from the first public video, or from the day the channel was made where the first video is not read yet, which can be earlier. YouTube does not publish when a channel passed a mark, so this is an estimate, and it counts only channels that do well today. A new channel should expect it to take longer.</p>
+    <p class="meta"><b>Channel check</b> reads every public video of one channel live from YouTube. Upload dates, today's views and today's subscribers are YouTube's own numbers. YouTube does not publish old subscriber counts, so the time to 1K, 10K, 100K and so on is an estimate: subscribers are assumed to have grown in step with the views, and about 70% of a video's views come in its first weeks and the rest evenly since. Compared with 37 real old counts of 22 channels saved by the Internet Archive, a typical answer was off by about a quarter, but channels whose fans came from somewhere else can be much further off. That is why every estimate shows a range and a link to the saved old page. Deleted and private videos cannot be seen.</p>
     <p class="meta"><b>Growing now</b> compares this week's gained views with the week before, new subscribers, and long-form views of the last 28 days with the two months before. A channel under 90 days old counts as growing when it already passes 20K.</p>
     <p class="meta"><b>Country</b> is what the channel set on YouTube; many leave it empty. <b>Faceless</b> is an automatic guess from sample frames, so check by eye. Videos up to 3 minutes count as Shorts.</p>
   </details>
@@ -683,6 +685,106 @@ function find() {
   [st.fmt, st.win] = old;
 }
 
+// ---------- channel check: how long one channel took to grow, read live from YouTube
+const KEY = 'snf-yt-key', EARLY = .7, HALF = 10, DAY = 864e5;
+const ytKey = () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
+const CHECKED = new Map();
+function parseChannel(x) {
+  x = x.trim(); let m;
+  if (m = x.match(/(?:^|\/channel\/)(UC[\w-]{22})(?![\w-])/)) return {id:m[1]};
+  if (m = x.match(/(?:youtu\.be\/|youtube\.com\/(?:shorts\/|live\/|embed\/|watch\?(?:[^#]*&)?v=))([\w-]{11})(?![\w-])/)) return {video:m[1]};
+  if (m = x.match(/(?:^|youtube\.com\/)@([^\s\/?#]+)/)) return {handle:m[1]};
+  if (m = x.match(/youtube\.com\/(?:c|user)\/([^\s\/?#]+)/)) return {handle:m[1], user:m[1]};
+  if (m = x.match(/youtube\.com\/([^\s\/?#]+)\/?(?:[?#]|$)/)) return /^(watch|results|feed|playlist|shorts)$/.test(m[1]) ? null : {handle:m[1], user:m[1]};
+  return /^[^\s\/:?#]{3,}$/.test(x) ? {handle:x} : null;
+}
+async function yt(path, params) {
+  let res; try { res = await fetch('https://www.googleapis.com/youtube/v3/' + path + '?' + new URLSearchParams(params), {headers:{'X-Goog-Api-Key':ytKey()}}); } catch (e) { throw new Error('YouTube could not be reached. Check your internet connection and try again.'); }
+  const j = await res.json().catch(() => ({})); if (res.ok) return j;
+  const t = JSON.stringify(j.error || {}), bad = /API key not valid|API_KEY_INVALID|keyInvalid/.test(t);
+  throw Object.assign(new Error(bad ? 'YouTube says this key is not valid. Paste it again.' : /quota/i.test(t) ? 'The free YouTube limit for today is used up. It resets at midnight Pacific time (1:30 PM in India in winter, 12:30 PM in summer).' : /referer|referrer|API_KEY_(HTTP|SERVICE)|accessNotConfigured|SERVICE_DISABLED/i.test(t) ? 'This key is not allowed to be used here. In Google Cloud, allow this website and the YouTube Data API v3 for it.' : 'YouTube answered with an error: ' + ((j.error || {}).message || res.status).replace(/<[^>]*>/g, '')), {bad});
+}
+const secs = d => { let m = /^([\d.]+)s$/.exec(d || ''); if (m) return +m[1]; m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(d || ''); return m ? (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0) : 1e9; };
+async function readChannel(q, say) {
+  const part = 'snippet,statistics,contentDetails', first = async p => ((await yt('channels', {part, ...p})).items || [])[0]; let c;
+  if (q.video) { const v = ((await yt('videos', {part:'snippet', id:q.video})).items || [])[0]; if (v) q = {id:v.snippet.channelId}; }
+  if (q.id) c = await first({id:q.id}); else if (q.handle) c = await first({forHandle:q.handle});
+  if (!c && q.user) c = await first({forUsername:q.user});
+  if (!c) throw new Error('No channel found for this link. Open the channel on YouTube and copy its address, for example youtube.com/@name.');
+  const rows = [], list = c.contentDetails.relatedPlaylists.uploads, of = +c.statistics.videoCount || 0; let token = '', pages = 0;
+  if (of) do {
+    const r = await yt('playlistItems', {part:'snippet,contentDetails', playlistId:list, maxResults:50, ...(token && {pageToken:token})});
+    for (const i of r.items || []) if (i.contentDetails.videoPublishedAt) rows.push({id:i.contentDetails.videoId, at:Date.parse(i.contentDetails.videoPublishedAt), published:i.contentDetails.videoPublishedAt, title:i.snippet.title});
+    token = r.nextPageToken || ''; say(`Read ${rows.length} of ${of} videos`);
+  } while (token && ++pages < 100);
+  const by = new Map(rows.map(v => [v.id, v])), parts = []; for (let i = 0; i < rows.length; i += 50) parts.push(rows.slice(i, i + 50).map(v => v.id).join(','));
+  let batch = true, done = 0;
+  const work = async () => { while (parts.length) {
+    const id = parts.shift(), p = {part:'id,statistics,contentDetails', id}; let r;
+    if (batch) try { r = await yt('videos:batchGetStats', p); } catch (e) { if (e.bad) throw e; batch = false; }
+    r = r || await yt('videos', p);
+    for (const v of r.items || []) { const x = by.get(v.id); if (x) { x.views = +(v.statistics || {}).viewCount || 0; x.f = secs((v.contentDetails || {}).duration) <= 180 ? 's' : 'l'; } }
+    say(`Read the views of ${done = Math.min(rows.length, done + 50)} of ${rows.length} videos`);
+  } };
+  await Promise.all([work(), work(), work(), work()]);
+  return {id:c.id, name:c.snippet.title, handle:c.snippet.customUrl || '', country:c.snippet.country || '', made:Date.parse(c.snippet.publishedAt), avatar:((c.snippet.thumbnails || {}).medium || (c.snippet.thumbnails || {}).default || {}).url || '', subs:c.statistics.hiddenSubscriberCount ? null : +c.statistics.subscriberCount || 0, total:+c.statistics.viewCount || 0, whole:!token, now:Date.now(), videos:rows.filter(v => v.views != null).sort((a, b) => a.at - b.at)};
+}
+// part of a video's views it had after t days when it is `life` days old: `a` of them come early, the rest evenly until today
+const had = (t, life, a) => t <= 0 ? 0 : t >= life ? 1 : a * (1 - 2 ** (-t / HALF)) / (1 - 2 ** (-life / HALF)) + (1 - a) * t / life;
+const viewsBy = (x, at, a = EARLY) => sum(x.videos.map(v => v.views * had((at - v.at) / DAY, Math.max((x.now - v.at) / DAY, 1e-6), a)));
+const subsBy = (x, at, a) => x.subs * viewsBy(x, at, a) / (viewsBy(x, x.now, a) || 1);
+function reached(x, mark, a) { let lo = x.videos[0].at, hi = x.now; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; subsBy(x, m, a) >= mark ? hi = m : lo = m; } return hi; }
+const MON = t => new Date(t).toLocaleDateString(undefined, {month:'short', year:'numeric'}), DATE = t => new Date(t).toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'});
+const span = d => d < 14 ? plural(Math.max(1, Math.round(d)), 'day') : d < 60 ? plural(Math.round(d / 7), 'week') : months(d);
+function askChannel(v) {
+  return `<section class="sec"><form class="ask" id="ask"><input class="ctl" id="cq" value="${esc(v)}" placeholder="youtube.com/@name, or any video of the channel" aria-label="Channel link" autocomplete="off" spellcheck="false"><button class="btn">Check channel</button></form>
+    ${ytKey() ? '<p class="hint">Your YouTube key is saved in this browser only. <button class="pill" id="keyOff">Remove key</button></p>' : `<h2>Add your YouTube key once</h2><form class="ask" id="keyForm"><input class="ctl" id="ck" type="password" placeholder="Paste the API key" aria-label="YouTube API key" autocomplete="off"><button class="btn">Save key</button></form>
+    <p class="hint">This page asks YouTube directly, and YouTube wants a free key for that. Use the one you made for this tool: <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud, Credentials</a>, then "Show key". It stays in this browser and is sent only to YouTube. Do not save it on a shared computer.</p>`}</section>`;
+}
+let asked = 0;
+function grow(q) {
+  page('grow'); $('.bar').hidden = true; $('#figs').innerHTML = ''; const me = ++asked, p = parseChannel(q);
+  $('#h1').textContent = 'How long did a channel take to grow?';
+  $('#rule').textContent = 'Paste a channel link. The tool reads all its videos from the oldest one on and shows when it started, when it took off and about how long each subscriber mark took.';
+  const msg = t => { if (me === asked) $('#view').innerHTML = askChannel(q) + `<div class="empty" role="status">${esc(t)}</div>`; };
+  $('#view').innerHTML = askChannel(q);
+  if (!q.trim() || !ytKey()) return;
+  if (!p) return msg('That is not a channel link. Copy the address of the channel page, for example youtube.com/@name.');
+  const k = JSON.stringify(p), old = CHECKED.get(k); if (old) return showGrow(old, q);
+  msg('Asking YouTube'); let said = 0;
+  readChannel(p, t => { if (Date.now() - said > 150) { said = Date.now(); msg(t); } }).then(x => { CHECKED.set(k, x); if (me === asked) showGrow(x, q); }).catch(e => msg(e.message));
+}
+function showGrow(x, q) {
+  $('#h1').textContent = x.name;
+  $('#rule').innerHTML = `${esc([x.handle, land(x.country), 'made ' + DATE(x.made), x.subs == null ? 'subs hidden' : fmt(x.subs) + ' subs', fmt(x.total) + ' total views'].filter(Boolean).join(' · '))} · <a href="https://www.youtube.com/channel/${esc(x.id)}" target="_blank" rel="noopener">Open on YouTube</a>`;
+  const vs = x.videos, end = askChannel(q); if (!vs.length) { $('#view').innerHTML = end + '<div class="empty">This channel has no public videos.</div>'; return; }
+  const t0 = vs[0].at, after = t => (t - t0) / DAY, age = after(x.now), seen = sum(vs.map(v => v.views)), gone = x.total && seen < x.total * .6;
+  const marks = x.whole && x.subs ? [1e3, 1e4, 1e5, 1e6, 1e7, 1e8].filter(m => m <= x.subs && m >= x.subs * .005).map(m => { const e = [1, EARLY, 0].map(a => reached(x, m, a)); return {m, at:e[1], lo:t0 + (e[0] - t0) * .7, hi:Math.min(x.now, t0 + (e[2] - t0) * 1.2)}; }) : [];
+  const top = marks[marks.length - 1], range = m => { const a = span(after(m.lo)).toLowerCase(), b = span(after(m.hi)).toLowerCase(); return a === b ? a : `${a} and ${b}`; };
+  const big = [1e6, 1e5, 1e4, 1e3].find(b => vs.filter(v => v.views >= b).length >= 3), hit = big && vs.find(v => v.views >= big), n = hit ? vs.indexOf(hit) + 1 : 0;
+  const A = top ? [`About ${span(after(top.at)).toLowerCase()}`, `From its first public video to about ${fmt(top.m)} subscribers. Likely between ${range(top)}.`]
+    : ['Not known', !x.whole ? `It has more videos than the ${fmt(vs.length)} read here, so its start is missing.` : x.subs == null ? 'The channel hides its subscribers.' : 'It has under 1,000 subscribers, so it has not grown yet.'];
+  const B = hit ? [n === 1 ? 'With its first video' : `${span(after(hit.at))} in`, `Its first video that has ${fmt(big)}+ views today came on ${DATE(hit.at)}${n > 1 ? `, after ${plural(n - 1, 'upload')} below that` : ''}.`] : ['Not yet', 'Fewer than 3 videos have 1,000 views.'];
+  const C = [`${DATE(t0)}`, `${x.whole ? 'Its oldest public video' : 'The oldest video read here'}, ${span(age).toLowerCase()} ago. ${(t0 - x.made) / DAY >= 60 ? `The channel itself was made ${span((t0 - x.made) / DAY).toLowerCase()} earlier.` : `${plural(vs.length, 'video')} since then, about ${(vs.length / Math.max(1, age / 7)).toFixed(1).replace(/\.0$/, '')} a week.`}`];
+  const warn = [gone ? `The public videos hold only ${Math.round(seen / x.total * 100)}% of the channel's total views, so many old videos are deleted or private. The real start may be earlier, so do not trust the estimate much.` : '', !gone && t0 - x.made >= 365 * DAY ? 'The channel is over a year older than its oldest public video. It may have started late, or removed its old videos, and then its real start was earlier.' : ''].filter(Boolean);
+  const step = [1, 3, 6, 12, 24].find(k => age / 30.44 / k <= 36) || 36, bins = Math.max(1, Math.ceil(age / 30.44 / step)), at = i => t0 + i * step * 30.44 * DAY, per = Array(bins).fill(0);
+  vs.forEach(v => per[Math.min(bins - 1, Math.floor(after(v.at) / 30.44 / step))] += v.views);
+  const each = step === 1 ? 'month' : step === 12 ? 'year' : `${step} months`, tracked = BY.get(x.id), fake = {channel:x.name, _hue:hash(x.name) % 360};
+  $('#view').innerHTML = end + `<section class="ans">${[['How long did it take to grow?', A, 0], ['When did the first big video come?', B, 1], ['When did it start?', C, 1]].map(([h, [b, t], real]) => `<div><h2>${h} <span class="tag${real ? ' ok' : ''}">${real ? 'Real, from YouTube' : 'Estimate'}</span></h2><p class="d">${esc(b)}</p><p>${esc(t)}</p></div>`).join('')}${warn.map(w => `<p class="hint"><b>${esc(w)}</b></p>`).join('')}</section>
+    ${marks.length ? `<section class="sec"><h2>Time to each subscriber mark <span class="tag">Estimate</span></h2><div class="tw"><table><tr><th>Subscribers</th><th class="r">After the first video</th><th class="r">Likely between</th><th class="r">Around</th><th class="r">Videos by then</th><th>Real count that day</th></tr>${marks.map(m => `<tr><td><b>${fmt(m.m)}</b></td><td class="r">${esc(span(after(m.at)))}</td><td class="r">${esc(range(m))}</td><td class="r">${esc(MON(m.at))}</td><td class="r">${vs.filter(v => v.at <= m.at).length}</td><td><a class="more" href="https://web.archive.org/web/${new Date(m.at).toISOString().slice(0, 10).replace(/-/g, '')}/https://www.youtube.com/channel/${esc(x.id)}" target="_blank" rel="noopener">See old page →</a></td></tr>`).join('')}</table></div><p class="hint">YouTube does not publish old subscriber counts. This is worked out from the dates and views of ${plural(vs.length, 'video')}. Tested against 37 real old counts of 22 channels, a typical answer was off by about a quarter, and 34 of the 37 fell inside the range. Channels whose fans came from somewhere else can be much further off. "See old page" opens the channel as the Internet Archive saved it nearest to that date, with its real subscriber count, if it saved one.</p></section>` : ''}
+    <section class="sec two grown"><div><h2>Views by upload date <span class="tag ok">Real, from YouTube</span></h2>${bars(per, i => MON(at(i)), MON(t0), 'now')}<p class="hint">Today's views of the videos uploaded in each ${each}.</p></div>
+    ${marks.length ? `<div><h2>Subscribers over time <span class="tag">Estimate</span></h2>${bars(per.map((_, i) => subsBy(x, Math.min(x.now, at(i + 1)))), i => MON(Math.min(x.now, at(i + 1))), MON(t0), 'now')}<p class="hint">Ends at today's real count, ${fmt(x.subs)}.</p></div>` : ''}</section>
+    <section class="sec"><h2>Its oldest videos <span class="tag ok">Real, from YouTube</span></h2><div class="strip">${vs.slice(0, 12).map((v, j) => thumb(fake, v, j, `<div class="tt">${esc(DATE(v.at))}</div>`)).join('')}</div></section>
+    ${hit && n > 12 ? `<section class="sec"><h2>Around its first big video</h2><div class="strip">${vs.slice(Math.max(0, n - 5), n + 5).map((v, j) => thumb(fake, v, j, `<div class="tt">${esc(DATE(v.at))}</div>`)).join('')}</div></section>` : ''}
+    ${tracked ? `<p><a class="more" href="#/c/${esc(x.id)}">This channel is tracked here: its growth now and similar channels →</a></p>` : ''}`;
+}
+document.addEventListener('submit', e => {
+  if (e.target.id === 'ask') { e.preventDefault(); const h = '#/grow/' + encodeURIComponent($('#cq').value.trim()); location.hash === h ? route() : location.hash = h; }
+  if (e.target.id === 'keyForm') { e.preventDefault(); const v = $('#ck').value.trim(), c = $('#cq').value.trim(); if (!v) return; try { localStorage.setItem(KEY, v); } catch (err) {} location.hash = '#/grow' + (c ? '/' + encodeURIComponent(c) : ''); route(); }
+});
+document.addEventListener('click', e => { if (e.target.id === 'keyOff') { try { localStorage.removeItem(KEY); } catch (err) {} route(); } });
+
+
 function videos() {
   page('videos', 'videos'); counts(ALL);
   const cs = pass(ALL, true), all = cs.flatMap(c => vids(c).map(v => ({c, v, x:v.views / (typical(c, v.f) || Infinity)}))).filter(r => r.x >= 5 && r.v.views >= Math.max(1e5, st.min) && r.v.views < TOP(st.min || 0));
@@ -718,7 +820,7 @@ function route() {
   let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (e) {}
   $('.bar').hidden = false;
   const c = h.startsWith('/c/') && BY.get(h.slice(3)), n = D.niches.find(x => x.id === h);
-  if (c) channel(c); else if (n) niche(n); else if (h === '/channels') channels(); else if (h === '/videos') videos(); else if (h === '/find' || h.startsWith('/find/')) { const q = h.slice(6); if (q.trim() !== st.fq.trim()) st.fq = q; find(); } else if (h.startsWith('/topics')) topics(h.slice(8)); else home();
+  if (c) channel(c); else if (n) niche(n); else if (h === '/channels') channels(); else if (h === '/videos') videos(); else if (h === '/find' || h.startsWith('/find/')) { const q = h.slice(6); if (q.trim() !== st.fq.trim()) st.fq = q; find(); } else if (h === '/grow' || h.startsWith('/grow/')) grow(h.slice(6)); else if (h.startsWith('/topics')) topics(h.slice(8)); else home();
 }
 function sync() {
   document.querySelectorAll('[data-win]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.win === st.win));

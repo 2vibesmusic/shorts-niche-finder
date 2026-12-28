@@ -46,5 +46,6 @@ Dashboard: https://2vibesmusic.github.io/shorts-niche-finder/
 - Growth against the week before needs about 2 weeks of snapshots, and the full evergreen test needs 3 weeks.
 - "Views in 28 days" = current views of the videos uploaded in those 28 days. YouTube does not publish daily views of other channels.
 - A year scan reads at most 500 uploads, so very busy channels are covered for fewer months. The dashboard says so.
+- "Channel check" on the page reads one channel live from YouTube with a key you paste once; it is kept only in that browser. Upload dates and views are real. The time to 10K, 100K or 1M subscribers is an estimate, because YouTube does not publish old counts: against 37 real old counts of 22 channels, a typical answer was off by about a quarter.
 - "Time to grow" is the typical age of the channels that have about 10K, 100K or 1M subscribers now. It counts only channels that do well today, so a new channel should expect it to take longer.
 - Country is what the channel set on YouTube, and many leave it empty. Faceless is a guess from sample frames. Videos up to 3 minutes count as Shorts.

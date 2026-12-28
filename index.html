@@ -184,6 +184,7 @@ a.mini:hover{color:var(--red)}
 .ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:26px 40px;padding:28px 0;border-bottom:3px solid var(--ink)}
 .ans h2{font-size:16px;margin:0 0 6px}.ans .d{font-size:clamp(30px,3.6vw,44px);line-height:1.05;margin:0 0 8px}.ans p{margin:0;font-size:15px}.ans .vd{font-weight:800}.ans .vd::before{width:.38em;height:.38em;margin-right:.3em;vertical-align:.12em}
 .ans .hint{grid-column:1/-1;margin:0}
+.grp{font-size:22px;font-stretch:112%;font-weight:800;margin:34px 0 0;padding-bottom:10px;border-bottom:1px solid var(--line)}.grp small{color:var(--mute);font-size:16px;font-weight:600}
 .pick{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}.pick a{display:inline-flex;align-items:center;text-decoration:none}
 .hint{color:var(--mute);font-size:14px;margin:10px 0 0;max-width:80ch}
 #csv{margin-left:0}
@@ -633,12 +634,11 @@ function channel(c) {
 function find() {
   page('find', 'find'); $('#figs').innerHTML = '';
   const old = [st.fmt, st.win], q = st.fq.trim(), hit = matcher(q), seg = $('.seg.only-f');
-  const here = c => (!st.fland || (st.fland === '-' ? !c.country : c.country === st.fland)) && (!st.face || c.faceless === 'Faceless');
-  const all = hit ? ALL.filter(c => isLong(c) && hit(c)) : [], mine = all.filter(here), of = a => mine.filter(c => inAge(c, a));
+  const all = hit ? ALL.filter(c => isLong(c) && hit(c)) : [], shown = all.filter(c => !st.face || c.faceless === 'Faceless'), of = a => shown.filter(c => inAge(c, a));
   const where = st.fland === '-' ? 'with no country set' : st.fland ? 'from ' + (st.fland === 'US' ? 'the USA' : land(st.fland)) : 'from all countries';
   seg.innerHTML = Object.entries(AGES).map(([k, a]) => `<button data-age="${k}" aria-pressed="${k === st.age}" title="Channels made ${a[3]}">${a[0]}</button>`).join('');
   $('#h1').textContent = hit ? `${q[0].toUpperCase() + q.slice(1)}: long-form channels` : 'Search a niche, see who grew in it';
-  $('#rule').textContent = hit ? `Channels made ${AGES[st.age][3]}, ${where}, that do well with long-form today. ${when()}` : 'Type a niche and pick how long ago the channels were made. You get the long-form channels of that age that do well today, how long growing takes in the niche, and whether it lasts.';
+  $('#rule').textContent = hit ? `Channels made ${AGES[st.age][3]} that do well with long-form today${st.fland ? `, the ones ${where} first` : ''}. ${when()}` : 'Type a niche and pick how long ago the channels were made. You get the long-form channels of that age that do well today, how long growing takes in the niche, and whether it lasts.';
   LIST = [];
   const chips = `<div class="pick">${D.niches.filter(n => n.id !== 'discovered').map(n => `<a class="pill" href="#/find/${encodeURIComponent(n.name)}">${esc(n.name)}</a>`).join('')}</div>`;
   if (!all.length) {
@@ -656,16 +656,22 @@ function find() {
   const band = of(st.age), slow = band.filter(c => state(c) === 'down'), f = st.slow ? band : band.filter(c => state(c) !== 'down');
   [st.fmt, st.win] = ['l', 28];
   const rank = {up:0, flat:1, '':2, down:3}, key = {best:c => rank[state(c)], views:() => 0, young:c => c.channel_age_days, rise:c => c.rise && c.rise.d != null ? c.rise.d : 1e9, subs:c => -(c.subscribers || 0)}[st.sort];
-  f.sort((a, b) => key(a) - key(b) || V(b) - V(a)); LIST = f;
-  const max = Math.max(...f.map(c => V(c)), 1), show = f.slice(0, st.shown);
+  // the chosen country first, then channels that set no country, then the rest
+  const part = c => !st.fland || c.country === st.fland || (st.fland === '-' && !c.country) ? 0 : c.country ? 2 : 1;
+  f.sort((a, b) => part(a) - part(b) || key(a) - key(b) || V(b) - V(a)); LIST = f;
+  const groups = [0, 1, 2].map(g => f.filter(c => part(c) === g)), max = Math.max(...f.map(c => V(c)), 1), Where = where[0].toUpperCase() + where.slice(1);
+  const heads = [st.fland ? Where : '', `No country set on YouTube, could be ${where}`, 'From other countries'];
+  let left = st.shown;
+  const lists = groups.map((g, i) => {
+    const show = g.slice(0, left); left -= show.length;
+    const none = i === 0 && !g.length ? `<p class="hint">No channel made ${AGES[st.age][3]} ${esc(where)} is doing well with long-form here right now.${f.length ? ' These come closest:' : ''}</p>` : '';
+    return !show.length && !none ? '' : `${heads[i] ? `<h2 class="grp">${esc(heads[i])} <small>${g.length}</small></h2>` : ''}${none}${show.map((c, j) => { const [k, t] = STATE[state(c)]; return row(c, j + 1, max, null, `<span class="tag ${k}">${t}</span>`); }).join('')}`;
+  }).join('');
   const other = Object.keys(AGES).filter(a => a !== 'all' && a !== st.age && of(a).length).map(a => `<button class="pill" data-age="${a}">${AGES[a][0]} · ${of(a).length}</button>`).join(' ');
-  const abroad = all.filter(c => inAge(c, st.age) && (!st.face || c.faceless === 'Faceless')).length - band.length, unset = st.fland && st.fland !== '-' ? all.filter(c => inAge(c, st.age) && !c.country && (!st.face || c.faceless === 'Faceless')).length : 0;
-  const rest = st.fland && abroad > 0 ? `<button class="pill" data-everywhere>All countries · ${abroad + band.length}</button>` : '';
-  $('#count').textContent = plural(f.length, 'channel');
+  $('#count').textContent = plural(f.length, 'channel') + (st.fland && f.length ? `, ${groups[0].length} ${where}` : '');
   $('#view').innerHTML = panel + (slow.length ? `<p class="hint">${plural(slow.length, 'channel')} of this age ${slow.length === 1 ? 'is' : 'are'} slowing down${st.slow ? '.' : ' and hidden.'} <button class="pill" data-slow>${st.slow ? 'Hide' : 'Show'} ${slow.length === 1 ? 'it' : 'them'}</button></p>` : '')
-    + (f.length ? show.map((c, i) => { const [k, t] = STATE[state(c)]; return row(c, i + 1, max, null, `<span class="tag ${k}">${t}</span>`); }).join('') : `<div class="empty">No channel made ${AGES[st.age][3]} ${esc(where)} is doing well with long-form here right now.</div>`)
-    + (f.length > show.length ? `<div class="empty"><button class="pill" id="more">Show more (${f.length - show.length} left)</button></div>` : '')
-    + (f.length < 10 && (other || rest) ? `<section class="sec"><h2>Look wider</h2><div class="pick">${rest}${other}</div>${unset ? `<p class="hint">${unset} of the others ${unset === 1 ? 'has' : 'have'} no country set on YouTube, so ${unset === 1 ? 'it' : 'they'} could still be ${esc(where)}.</p>` : ''}</section>` : '');
+    + lists + (f.length > st.shown ? `<div class="empty"><button class="pill" id="more">Show more (${f.length - st.shown} left)</button></div>` : '')
+    + (f.length < 20 && other ? `<section class="sec"><h2>Other ages in this niche</h2><div class="pick">${other}</div></section>` : '');
   [st.fmt, st.win] = old;
 }
 
@@ -728,7 +734,6 @@ document.addEventListener('click', e => {
   else if (w) change({win:+w.dataset.win});
   else if (f) change({fmt:f.dataset.fmt});
   else if (e.target.dataset.age) { st.shown = 30; st.age = e.target.dataset.age; route(); }
-  else if ('everywhere' in e.target.dataset) { st.shown = 30; st.fland = ''; route(); }
   else if ('slow' in e.target.dataset) { st.slow = !st.slow; route(); }
   else if (e.target.id === 'more') { st.shown += 30; route(); }
   else if (e.target.id === 'reset') change({min:0, type:'', land:'', face:false, star:false, q:''});

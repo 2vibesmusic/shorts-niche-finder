@@ -59,6 +59,13 @@ class Finder(unittest.TestCase):
         self.assertTrue({"long", "young"} <= ids)
         self.assertEqual(len(ids), f.MAX_POOL + 2)
 
+    def test_giants_do_not_push_out_smaller_channels_of_other_ages_or_from_the_usa(self):
+        old = [{"id": i, "long_28d": 10**9, "channel_age_days": 4000, "country": "IN"} for i in range(500)]
+        extra = [{"id": "us", "long_28d": 30_000, "channel_age_days": 4000, "country": "US"}, {"id": "year", "long_28d": 30_000, "channel_age_days": 300, "country": "IN"}]
+        ids = {c["id"] for c in f.keep_best(old + extra, True)}
+        self.assertTrue({"us", "year"} <= ids)
+        self.assertEqual(len(ids), f.MAX_LONG + 2)
+
     def test_scheduled_run_skips_only_on_the_same_quota_day(self):
         now = f.ts("2026-12-23T12:00:00Z")
         full = {"run_at": "2026-12-23T08:12:00+00:00", "quota": {"main": 8000}}
@@ -77,15 +84,29 @@ class Finder(unittest.TestCase):
         niches = f.json.loads((f.ROOT / "niches.json").read_text(encoding="utf-8"))
         topics = [{"term": f"t{i}", "known": False} for i in range(20)]
         state = {"cursor": {}}
-        lands = set()
-        for _ in range(8):
+        lands, aged = set(), set()
+        for run in range(f.AGED_FIRST + 16):
             plan = f.plan_searches(niches, state, topics)
             self.assertLessEqual(len(plan), f.BUDGET["search"])
-            lands |= {p[4] for p in plan if p[5]}
+            self.assertEqual({len(p) for p in plan}, {7})
+            if run < f.AGED_FIRST:
+                aged |= {(p[0], p[3]) for p in plan if p[2] == "channel"}
+                self.assertFalse([p for p in plan if p[2] == "short"])
+                continue
+            lands |= {p[4] for p in plan if p[5] and p[2] != "channel" and p[6] == "viewCount"}
             for n in niches:                       # niches marked long: long-form in the USA only, every day
                 if n.get("long"):
-                    self.assertEqual([(p[2] != "short", p[4]) for p in plan if p[0] == n["id"]], [(True, "US")])
+                    self.assertEqual({(p[2] != "short", p[4]) for p in plan if p[0] == n["id"]}, {(True, "US")})
         self.assertEqual(len(lands), 16)
+        self.assertEqual(len(aged), len(niches) * 4)     # every niche and age within the first runs
+
+    def test_new_channels_found_by_age_come_first_and_dead_ones_are_left_out(self):
+        made_at = f.datetime.fromtimestamp((T - 300) * 86400, f.timezone.utc).isoformat()
+        info = {c: {"id": c, "snippet": {"title": c, "publishedAt": made_at}, "statistics": {"viewCount": str(v)}}
+                for c, v in (("big", 9_000_000), ("ok", 90_000), ("dead", 900), ("video", 10), ("known", 10**8))}
+        C = f.Counter
+        got = f.pick_new({"video": C(a=5), "known": C(a=9)}, {"ok": C(a=1), "big": C(a=1), "dead": C(a=1), "known": C(a=1)}, {"known": ("a", {})}, info)
+        self.assertEqual(got, [("big", "a"), ("ok", "a"), ("video", "a")])
 
     def test_take_off_is_the_first_strong_30_days(self):
         rows = [("a", T - 400, 1000), ("b", T - 300, 60_000), ("c", T - 280, 50_000), ("d", T - 10, 900_000)]

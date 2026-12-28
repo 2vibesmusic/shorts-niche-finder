@@ -6,11 +6,11 @@ Shorts and long-form views, and tracks their growth day by day. Writes
 results/latest.json for the dashboard (index.html).
 
 Every run:
-  1. Discovery: searches YouTube for new channels. Worldwide keywords (Shorts and
-     long-form), long-form in the USA, the next two countries of countries.json in
-     their own language, and a few rising topics that are not a niche yet
-     ("Discovered"). Niches marked "long" in niches.json are only searched for
-     long-form in the USA.
+  1. Discovery: searches YouTube for new channels: channels by the time they were
+     made (AGES) and long-form videos, both for the USA; worldwide Shorts keywords;
+     the next country of countries.json in its own language; and a few rising topics
+     that are not a niche yet ("Discovered"). Niches marked "long" in niches.json get
+     only the first two.
   2. Snapshot: total views and subscribers of every channel. The difference between
      snapshots is the real growth (results/track.json).
   3. Measuring: views of the videos uploaded in the last 7 and 28 days.
@@ -55,14 +55,17 @@ API_KEY = os.environ.get("YT_API_KEY", "").strip()
 ONLY = {x.strip() for x in os.environ.get("ONLY", "").split(",") if x.strip()}    # e.g. "anime,roblox"
 RESET = {x.strip() for x in os.environ.get("RESET", "").split(",") if x.strip()}  # niches whose old pool is cleared
 KEYWORDS_PER_RUN = env_int("KEYWORDS_PER_RUN", 1)  # worldwide Shorts keywords per niche per run (rotating)
-LONG_PER_RUN = env_int("LONG_PER_RUN", 1)          # the same for long-form
+LONG_PER_RUN = env_int("LONG_PER_RUN", 0)          # the same for long-form
 LAND_LONG_PER_RUN = env_int("LAND_LONG_PER_RUN", 20)  # long-form searches in LONG_LAND, "long" niches first
+AGED_PER_RUN = env_int("AGED_PER_RUN", 36)         # searches for channels made in one of the AGES periods, in LONG_LAND
+AGED_FIRST = env_int("AGED_FIRST", 3)              # the first runs use nearly all searches for this, to fill every niche and age
 LONG_LAND = os.environ.get("LONG_LAND", "").strip() or "US"
-COUNTRIES_PER_RUN = env_int("COUNTRIES_PER_RUN", 2)
+COUNTRIES_PER_RUN = env_int("COUNTRIES_PER_RUN", 1)
 EXPLORE_PER_RUN = env_int("EXPLORE_PER_RUN", 3)    # rising topics searched per run
-NEW_PER_NICHE = env_int("NEW_PER_NICHE", 40)       # new channels measured per niche per run
+NEW_PER_NICHE = env_int("NEW_PER_NICHE", 40)       # new channels measured per niche per run, from video and from channel searches each
 MAX_POOL = env_int("MAX_POOL", 120)                # channels kept per niche by Shorts views ...
-MAX_LONG = env_int("MAX_LONG", 60)                 # ... plus the best by long-form views ...
+MAX_LONG = env_int("MAX_LONG", 25)                 # ... plus the best by long-form views in each of the AGES ...
+MAX_LAND = env_int("MAX_LAND", 25)                 # ... and as many again that are from LONG_LAND or set no country ...
 MAX_YOUNG = env_int("MAX_YOUNG", 30)               # ... plus the best channels under 6 months old
 YEAR_SCANS = env_int("YEAR_SCANS", 300)            # channels whose last 12 months are read per run
 YEAR_PAGES = env_int("YEAR_PAGES", 10)             # 50 uploads per page
@@ -74,6 +77,8 @@ WORKERS = env_int("WORKERS", 8)
 REGION = os.environ.get("REGION", "").strip()
 FACE_CHECK = os.environ.get("FACE_CHECK", "on").strip().lower() != "off"
 BUDGET = {"search": env_int("SEARCH_BUDGET", 95), "stats": env_int("STATS_BUDGET", 9500), "main": env_int("QUOTA_BUDGET", 9500)}
+
+AGES = ((0, 183), (183, 548), (548, 1278), (1278, 2556), (2556, 10**6))    # days, the same periods as in index.html
 
 NOW = datetime.now(timezone.utc)
 TODAY = NOW.timestamp() / 86400                    # days since 1970, used in track.json
@@ -218,7 +223,8 @@ def video_texts(ids):
 
 # ------------------------------------------------------------ discovery
 def plan_searches(niches, state, topics):
-    """The searches of this run: (niche id, query, 'short' | 'medium' | 'long', days back, region, language)."""
+    """The searches of this run: (niche id, query, 'short' | 'medium' | 'long', days back, region, language, order).
+    Searches for channels have 'channel' as their length and (youngest, oldest) in days instead of days back."""
     cur, plan = state["cursor"], []
 
     def take(key, kws, n):
@@ -227,18 +233,28 @@ def plan_searches(niches, state, topics):
         return [kws[(start + i) % len(kws)] for i in range(min(n, len(kws)))]
 
     turn = state["long_turn"] = state.get("long_turn", 0) + 1
+    every = niches
     long_only, niches = [n for n in niches if n.get("long")], [n for n in niches if not n.get("long")]
     for n in niches:
         for j, q in enumerate(take(n["id"], n["keywords"], KEYWORDS_PER_RUN)):
-            plan.append((n["id"], q, "short", 7 if (turn + j) % 2 else 30, REGION, ""))
+            plan.append((n["id"], q, "short", 7 if (turn + j) % 2 else 30, REGION, "", "viewCount"))
     for n in niches:
         for j, q in enumerate(take("long:" + n["id"], n["keywords"], LONG_PER_RUN)):
-            plan.append((n["id"], q, "medium" if (turn + j) % 2 else "long", 30, REGION, ""))
+            plan.append((n["id"], q, "medium" if (turn + j) % 2 else "long", 30, REGION, "", "viewCount"))
 
     room = max(0, LAND_LONG_PER_RUN - len(long_only))
     for j, n in enumerate(long_only[:LAND_LONG_PER_RUN] + (take("land-long", niches, room) if niches else [])):
         q = take("land:" + n["id"], n["keywords"], 1)[0]
-        plan.append((n["id"], q, "medium" if (turn + j) % 2 else "long", 30, LONG_LAND, "en" if LONG_LAND == "US" else ""))
+        plan.append((n["id"], q, "medium" if (turn + j) % 2 else "long", 30, LONG_LAND, "en" if LONG_LAND == "US" else "", "relevance"))
+
+    pairs = [(n, a) for a in AGES[:4] for n in every]
+    runs = state["aged_runs"] = state.get("aged_runs", 0) + 1
+    count = max(0, BUDGET["search"] - LAND_LONG_PER_RUN) if runs <= AGED_FIRST else AGED_PER_RUN
+    aged = [(n["id"], take("aged:" + n["id"], n["keywords"], 1)[0], "channel", a, LONG_LAND, "en" if LONG_LAND == "US" else "", "viewCount")
+            for n, a in take("aged", pairs, count)]
+    if runs <= AGED_FIRST:
+        return [p for p in plan if p[6] == "relevance"] + aged
+    plan += aged
 
     geo = load_json(ROOT / "countries.json", {})
     lands = geo.get("countries", [])
@@ -249,7 +265,7 @@ def plan_searches(niches, state, topics):
         local = geo.get("local", {}).get(land["lang"], {})
         for i, n in enumerate(niches):
             q = local.get(n["id"]) or n["keywords"][(lap + i) % len(n["keywords"])]
-            plan.append((n["id"], q, "short" if (c + lap) % 2 == 0 else "medium", 30, land["code"], land["lang"]))
+            plan.append((n["id"], q, "short" if (c + lap) % 2 == 0 else "medium", 30, land["code"], land["lang"], "viewCount"))
 
     seen = state.setdefault("explored", {})
     for k in [k for k, d in seen.items() if TODAY - d > 21]:
@@ -257,32 +273,61 @@ def plan_searches(niches, state, topics):
     if not ONLY:
         for t in [t for t in topics if not t["known"] and t["term"] not in seen][:EXPLORE_PER_RUN]:
             seen[t["term"]] = round(TODAY, 1)
-            plan.append(("discovered", t["term"], "short", 30, REGION, ""))
+            plan.append(("discovered", t["term"], "short", 30, REGION, "", "viewCount"))
     return plan
 
 
 def discover(plan):
-    """Runs the searches. Returns {channel id: Counter(niche id -> views of the videos that surfaced)}."""
+    """Runs the searches. Returns two {channel id: Counter}: niche id -> views of the videos that surfaced,
+    and niche id -> hits of the channel searches."""
+    iso = lambda back: (NOW - timedelta(days=back)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
     def one(p):
-        nid, q, length, back, region, lang = p
-        a = dict(part="snippet", type="video", videoDuration=length, order="viewCount", maxResults=50, q=q,
-                 publishedAfter=(NOW - timedelta(days=back)).strftime("%Y-%m-%dT%H:%M:%SZ"))
+        nid, q, length, back, region, lang, order = p
+        a = dict(part="snippet", order=order, maxResults=50, q=q)
+        if length == "channel":
+            a.update(type="channel", publishedAfter=iso(back[1]), publishedBefore=iso(back[0]))
+        else:
+            a.update(type="video", videoDuration=length, publishedAfter=iso(back))
         if region:
             a["regionCode"] = region
         if lang:
             a["relevanceLanguage"] = lang
         return (api("search", "search", **a) or {}).get("items", [])
-    hits = {}
+    hits, made = {}, defaultdict(Counter)
     for p, items in zip(plan, pmap(one, plan)):
         for it in items or []:
-            if it.get("id", {}).get("videoId"):
+            if p[2] == "channel":
+                made[it["snippet"]["channelId"]][p[0]] += 1
+            elif it.get("id", {}).get("videoId"):
                 hits.setdefault(it["id"]["videoId"], (p[0], it["snippet"]["channelId"]))
     stats, _ = video_stats(hits)
     score = defaultdict(Counter)
     for vid, (nid, cid) in hits.items():
         score[cid][nid] += stats.get(vid, (0, 0))[0]
-    print(f"{used['search']} searches found {len(hits)} videos from {len(score)} channels", flush=True)
-    return score
+    print(f"{used['search']} searches found {len(hits)} videos from {len(score)} channels, and {len(made)} channels by age", flush=True)
+    return score, made
+
+
+def pick_new(score, made, pool, info):
+    """The new channels to measure, one niche after the other: [(channel id, niche id)]."""
+    queues = {}
+    for cid, by in score.items():
+        if cid not in pool and cid in info:
+            nid, views = by.most_common(1)[0]
+            queues.setdefault(nid, ([], []))[0].append((views, cid))
+    for cid, by in made.items():
+        if cid not in pool and cid in info and cid not in score:
+            b = base_info(info[cid])
+            if b["channel_total_views"] >= 50_000:         # most channels a search returns never got going
+                age = max(30, TODAY - day(info[cid]["snippet"]["publishedAt"]))
+                queues.setdefault(by.most_common(1)[0][0], ([], []))[1].append((b["channel_total_views"] / age, cid))
+    # channels found by age first, then the ones found through their videos
+    lines = {nid: [c for q in (m, v) for _, c in sorted(q, reverse=True)[:NEW_PER_NICHE]] for nid, (v, m) in queues.items()}
+    order = []
+    while any(lines.values()):
+        order += [(q.pop(0), nid) for nid, q in lines.items() if q]
+    return order
 
 
 # ------------------------------------------------------------ growth tracking
@@ -683,12 +728,16 @@ def find_topics(pool, niches, local):
 
 
 def keep_best(chans, long_only=False):
-    """The best channels of a niche by Shorts views, by long-form views, and the best young ones."""
+    """The best channels of a niche by Shorts views, by long-form views for every age, and the best young ones."""
     alive = [c for c in chans if views_28(c) > 0 or c.get("views_30d", 0) > 0]
     top = lambda key, n, cs: sorted(cs, key=key, reverse=True)[:n]
+    longs = lambda c: c.get("long_28d", 0)
     keep = {id(c): c for c in top(lambda c: c.get("views_30d", 0), 0 if long_only else MAX_POOL, alive)
-            + top(lambda c: c.get("long_28d", 0), MAX_LONG * 2 if long_only else MAX_LONG, [c for c in alive if c.get("long_28d")])
-            + top(views_28, MAX_YOUNG, [c for c in alive if c["channel_age_days"] <= 180])}
+            + top(views_28, MAX_YOUNG, [c for c in alive if c["channel_age_days"] <= 183])}
+    for lo, hi in AGES:
+        band = [c for c in alive if longs(c) and lo <= c["channel_age_days"] < hi]
+        for c in top(longs, MAX_LONG, band) + top(longs, MAX_LAND, [c for c in band if c.get("country") in (LONG_LAND, "", None)]):
+            keep[id(c)] = c
     return list(keep.values())
 
 
@@ -756,30 +805,24 @@ def collect(niches, pool, track, state, topics):
     active = [n for n in niches if not ONLY or n["id"] in ONLY]
     active_ids = {n["id"] for n in active} | ({"discovered"} if not ONLY or "discovered" in ONLY else set())
 
-    found = defaultdict(list)
-    for cid, by in discover(plan_searches(active, state, topics)).items():
-        if cid not in pool:
-            nid, views = by.most_common(1)[0]
-            found[nid].append((views, cid))
-    queues = {nid: [c for _, c in sorted(v, reverse=True)[:NEW_PER_NICHE]] for nid, v in found.items()}
-    order = []                                     # new channels first, one niche after the other
-    while any(queues.values()):
-        order += [(q.pop(0), nid) for nid, q in queues.items() if q]
-    new = len(order)
+    def snapshot(ids):
+        out, gone = {}, set()
+        for batch, r in zip(chunks(ids), pmap(lambda b: api("channels", part="snippet,statistics,contentDetails", id=",".join(b), maxResults=50), chunks(ids))):
+            if r is not None:
+                out.update({c["id"]: c for c in r.get("items", [])})
+                gone |= {c for c in batch if c not in out}
+        return out, gone
+
+    score, made = discover(plan_searches(active, state, topics))
     olds = [(cid, nid) for cid, (nid, ch) in pool.items() if nid in active_ids]
     olds.sort(key=lambda x: (pool[x[0]][1].get("measured_at", ""), -views_28(pool[x[0]][1])))
-    order += olds
-
-    # snapshot of every channel
-    info = {}
-    ids = [c for c, _ in order]
-    for batch, r in zip(chunks(ids), pmap(lambda b: api("channels", part="snippet,statistics,contentDetails", id=",".join(b), maxResults=50), chunks(ids))):
-        if r is None:
-            continue
-        info.update({c["id"]: c for c in r.get("items", [])})
-        for cid in batch:
-            if cid not in info:
-                pool.pop(cid, None)                # deleted or closed channel
+    info, gone = snapshot([c for c, _ in olds])
+    for cid in gone:
+        pool.pop(cid, None)                        # deleted or closed channel
+    fresh, _ = snapshot([c for c in dict.fromkeys([*made, *score]) if c not in pool and c not in gone])
+    new = pick_new(score, made, pool, fresh)
+    info.update({c: fresh[c] for c, _ in new})
+    order = new + olds                             # new channels first
     for cid, c in info.items():
         b = base_info(c)
         if b["channel_total_views"]:
@@ -787,7 +830,7 @@ def collect(niches, pool, track, state, topics):
         if cid in pool:
             pool[cid][1].update(b)
     order = [o for o in order if o[0] in info]
-    print(f"{new} new channels; snapshot of {len(info)}; measuring", flush=True)
+    print(f"{len(new)} new channels picked from {len(fresh)}; snapshot of {len(info)}; measuring", flush=True)
 
     # last 30 days, leaving room for the year scans
     reserve, done = YEAR_SCANS * YEAR_PAGES * 0.9, 0

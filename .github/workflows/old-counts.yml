@@ -1,0 +1,68 @@
+name: Collect old subscriber counts
+
+on:
+  schedule:
+    - cron: "15 18 * * *"   # every day, 18:15 UTC (23:45 IST), well after the daily finder run
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Minutes each of the 4 parts may take"
+        default: "100"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: old-counts
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Read saved channel pages from the Internet Archive
+        env:
+          MINUTES: ${{ inputs.minutes }}
+        run: python old_counts.py collect ${{ matrix.part }} 4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: old-${{ matrix.part }}
+          path: old-${{ matrix.part }}.json
+          if-no-files-found: ignore
+          retention-days: 3
+
+  save:
+    needs: collect
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+          merge-multiple: true
+      - name: Save the counts to the repo
+        run: |
+          python3 old_counts.py merge parts/*.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/old_subs.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Old subscriber counts $(date -u +%F)"
+          for i in 1 2 3; do git push && exit 0; git pull --rebase; sleep 5; done
+          exit 1

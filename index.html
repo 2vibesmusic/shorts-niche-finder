@@ -55,7 +55,8 @@ h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:22px 0 10px;text-wrap:
 .pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #q{flex:1 1 200px;font-size:16px}
 #count{margin-left:auto;font-size:14px;color:var(--mute);white-space:nowrap}
-body.p-home .only-c,body.p-topics .only-c,body.p-c .bar,body.p-videos #csv,body.p-topics .seg,body.p-topics #land,body.p-topics #faceless{display:none}
+body.p-home .only-c,body.p-topics .only-c,body.p-c .bar,body.p-videos #csv,body.p-topics .seg,body.p-topics #land,body.p-topics #faceless,body:not(.p-find) .only-f,body.p-find .only-c:not(#q):not(#csv),body.p-find .bar .seg:not(.only-f){display:none}
+body.p-find #q{order:-1;flex-basis:290px;border:2px solid var(--ink)}
 #q{max-width:340px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:18px;padding:26px 0 10px}
 .card{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--line);border-radius:12px;text-decoration:none;background:var(--bg);transition:border-color .15s,transform .15s}
@@ -180,6 +181,10 @@ a.mini:hover{color:var(--red)}
 .x{font-weight:800;color:var(--red)}
 .tag.g{color:var(--ok)}
 .more{color:var(--red);font-weight:700;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;min-height:32px}
+.ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:26px 40px;padding:28px 0;border-bottom:3px solid var(--ink)}
+.ans h2{font-size:16px;margin:0 0 6px}.ans .d{font-size:clamp(30px,3.6vw,44px);line-height:1.05;margin:0 0 8px}.ans p{margin:0;font-size:15px}.ans .vd{font-weight:800}.ans .vd::before{width:.38em;height:.38em;margin-right:.3em;vertical-align:.12em}
+.ans .hint{grid-column:1/-1;margin:0}
+.pick{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}.pick a{display:inline-flex;align-items:center;text-decoration:none}
 .hint{color:var(--mute);font-size:14px;margin:10px 0 0;max-width:80ch}
 #csv{margin-left:0}
 @media(max-width:700px){.panel{grid-template-columns:minmax(0,1fr)}.pt{grid-template-columns:110px minmax(0,1fr) 34px}.pt .why{grid-column:1/-1}.bar{position:static}.bar select{flex:1 1 150px}#q{max-width:none}.nav{order:3;width:100%}.brand{margin-right:auto}.vids{grid-template-columns:repeat(2,minmax(0,1fr))}.strip a.l{width:180px}.seg button{padding:0 10px}}
@@ -189,7 +194,7 @@ a.mini:hover{color:var(--red)}
 <div class="wrap">
   <div class="top">
     <a class="brand" href="#">YouTube niche <i>finder</i></a>
-    <nav class="nav" aria-label="Pages"><a href="#" data-p="home">Niches</a><a href="#/channels" data-p="channels">Channels</a><a href="#/videos" data-p="videos">Breakout videos</a><a href="#/topics" data-p="topics">New niche ideas</a></nav>
+    <nav class="nav" aria-label="Pages"><a href="#" data-p="home">Niches</a><a href="#/find" data-p="find">Niche search</a><a href="#/channels" data-p="channels">Channels</a><a href="#/videos" data-p="videos">Breakout videos</a><a href="#/topics" data-p="topics">New niche ideas</a></nav>
     <select id="hist" class="ctl" aria-label="Report date" hidden></select>
   </div>
   <a class="back" id="back" href="#" hidden>← Back</a>
@@ -201,6 +206,7 @@ a.mini:hover{color:var(--red)}
 <div class="bar"><div class="wrap">
   <div class="seg" role="group" aria-label="Format"><button data-fmt="s" aria-pressed="true">Shorts</button><button data-fmt="l" aria-pressed="false">Long-form</button><button data-fmt="b" aria-pressed="false">Both</button></div>
   <div class="seg" role="group" aria-label="Time window"><button data-win="7" aria-pressed="false">7 days</button><button data-win="28" aria-pressed="true">28 days</button><button data-win="90" aria-pressed="false">3 months</button><button data-win="365" aria-pressed="false">1 year</button></div>
+  <div class="seg only-f" role="group" aria-label="Channel made about this long ago"></div>
   <select id="land" class="ctl" aria-label="Country"></select>
   <select id="type" class="ctl only-c" aria-label="Kind of channel">
     <option value="">All channels</option><option value="fast">Growing fast</option><option value="ever">Evergreen</option><option value="new">New: under 90 days old</option><option value="year">Under 1 year old</option><option value="small">Small: under 100K subs</option><option value="found">Found in the last 7 days</option><option value="all">Include loosely related</option>
@@ -210,7 +216,8 @@ a.mini:hover{color:var(--red)}
   <button class="pill" id="faceless" aria-pressed="false">Faceless only</button>
   <button class="pill only-c" id="starred" aria-pressed="false">Starred</button>
   <select id="sort" class="ctl" aria-label="Sort by"></select>
-  <input id="q" class="ctl only-c" type="search" placeholder="Search channel, title, keyword" aria-label="Search">
+  <input id="q" class="ctl only-c" type="search" placeholder="Search channel, title, keyword" aria-label="Search" list="niches">
+  <datalist id="niches"></datalist>
   <button class="pill only-c" id="csv">Download CSV</button>
   <span id="count"></span>
 </div></div>
@@ -222,6 +229,8 @@ a.mini:hover{color:var(--red)}
     <p class="meta"><b>Views gained</b> is different: it is the real change in the channel's total views between daily snapshots, old videos included. Subscriber counts from YouTube are rounded to three digits.</p>
     <p class="meta"><b>Evergreen</b> needs two things: most new views come from videos older than about a month, and the channel had views in most months of the year. Until a channel has 3 weeks of snapshots it is judged on its months only and marked "early read".</p>
     <p class="meta"><b>Scope score</b> (0–100) = demand 30, room for new channels 25, momentum 20, competition 15, evergreen 10. It uses only channels whose titles or tags match the niche, and for long-form only those with 100K+ long-form views in 28 days. Momentum is compared with all tracked channels, because the tool finds channels at their peak and most slow down afterwards. Parts without enough data are left out and the rest is re-weighted. It is an estimate from the channels this tool found. The tool searches for the most-viewed videos, so it sees winners more than failures. Use it to compare niches, not as a promise of views.</p>
+    <p class="meta"><b>Niche search</b> looks only at channels with 20K+ long-form views in 28 days that make up at least a tenth of all their views. <b>Time to grow</b> is counted from a channel's first public long-form video to the upload that brought 30 days of uploads to 100K views, using today's views. It is read once for channels with up to 1,000 uploads. It counts only channels that made it, so a new channel should expect it to take longer.</p>
+    <p class="meta"><b>Growing now</b> compares this week's gained views with the week before, new subscribers, and long-form views of the last 28 days with the two months before. A channel under 90 days old counts as growing when it already passes 20K.</p>
     <p class="meta"><b>Country</b> is what the channel set on YouTube; many leave it empty. <b>Faceless</b> is an automatic guess from sample frames, so check by eye. Videos up to 3 minutes count as Shorts.</p>
   </details>
   <details>
@@ -303,7 +312,7 @@ function sample() {
 }
 
 let D = {meta:{}, niches:[], topics:[]}, isSample = false, ALL = [], BY = new Map();
-const st = {fmt:'s', win:28, land:'', type:'', min:0, face:false, star:false, q:'', sort:'', sorts:{}, on:'', shown:30};
+const st = {fmt:'s', win:28, land:'', type:'', min:0, face:false, star:false, q:'', fq:'', age:'1y', fland:'US', slow:false, sort:'', sorts:{}, on:'', shown:30};
 let stars = new Set();
 try { stars = new Set(JSON.parse(localStorage.getItem('snf-stars') || '[]')); } catch (e) {}
 const saveStars = () => { try { localStorage.setItem('snf-stars', JSON.stringify([...stars])); } catch (e) {} };
@@ -404,6 +413,49 @@ function answers(o) {
   return [['Will the views last?', lasts], ['Can a new channel grow?', grow], ['What does it take?', need]];
 }
 
+// ---------- niche search: long-form channels of one niche, by age
+const AGES = {'3m':['3 months', 0, 183, 'up to 6 months ago'], '1y':['1 year', 183, 548, '6 to 18 months ago'], '2y':['2 years', 548, 1278, '1.5 to 3.5 years ago'], '5y':['5 years', 1278, 2556, '3.5 to 7 years ago'], all:['Any age', 0, 1e9, 'at any time']};
+const LMIN = 2e4, inAge = (c, a) => c.channel_age_days >= AGES[a][1] && c.channel_age_days < AGES[a][2];
+const flat = x => String(x || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+const one = x => flat(x).replace(/(?<=..)s$/, '');
+// long-form has to be a real part of the channel, not a side video next to its Shorts
+const isLong = c => (c.long_28d || 0) >= LMIN && c.long_28d >= .1 * V(c, 'b', 28);
+// a query that is a niche's name ("car" for "Cars & machines") also brings that niche's on-topic channels
+function matcher(q) {
+  q = q.trim().toLowerCase(); const f = flat(q); if (f.length < 2) return null;
+  const rx = new RegExp('(^|[^\\p{L}\\p{N}])' + q.split(/\s+/).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^\\p{L}\\p{N}]*') + (f.length >= 5 ? '' : '(s|es)?(?![\\p{L}\\p{N}])'), 'u');
+  const ids = new Set(D.niches.filter(n => n.id !== 'discovered' && [n.name, n.id, ...n.name.split('&')].some(x => one(x) === one(q))).map(n => n.id));
+  const hit = t => rx.test(String(t || '').toLowerCase()), tag = t => hit(t) || one(t) === one(q);
+  return c => ids.has(c._n.id) && c.on_topic !== false || hit(c.channel) || (c.terms || []).some(tag) || (c.keywords || []).some(tag)
+    || (c.top_long || []).concat((c.top_year || []).filter(v => v.f === 'l')).filter(v => hit(v.title)).length >= 2;
+}
+// long-form views of the last 28 days against the pace of the two months before them
+const pace = c => { const y = c.year; if (!y || y.days < 85) return null; const now = y.l28 ?? c.long_28d, prev = (y.l90 - now) * 28 / 62; return prev > 0 ? now / prev : null; };
+function state(c) {
+  if (c.channel_age_days <= 90) return 'up';
+  const w = speaks(c, 'l') && ratio(c) != null ? ratio(c) / (BASE || 1) : null, p = pace(c), s = speaks(c, 'l') ? subPct(c) : null;
+  if (w == null && p == null && s == null) return '';
+  if ((p ?? 0) >= 1.1 && (w ?? 1) >= .8 || (w ?? 0) >= 1.15 && (p ?? 1) >= .7 || (s ?? 0) >= .03) return 'up';
+  if ((p ?? 1) < .7 || (w ?? 1) < .7) return 'down';
+  return p == null && w == null ? '' : 'flat';
+}
+const STATE = {up:['g', 'Growing now'], flat:['', 'Steady'], down:['new', 'Slowing down'], '':['', 'Long-form growth not known yet']};
+const months = d => d <= 30 ? 'Under a month' : d < 700 ? plural(Math.round(d / 30.4), 'month') : (d / 365).toFixed(1).replace(/\.0$/, '') + ' years';
+const riseTxt = c => c.rise && c.rise.d != null ? `First long-form video ${new Date(c.rise.first + 'T12:00').toLocaleDateString(undefined, {month:'short', year:'numeric'})}, took off ${c.rise.d <= 30 ? 'in the first month' : 'after ' + months(c.rise.d).toLowerCase()}` : '';
+// strong long-form months of the year; old scans mix in Shorts, so those only count for channels that are nearly all long-form
+const steadyL = c => { const y = c.year; if (!y || y.of < 6) return null; const m = y.lm || (y.s365 <= .2 * (y.s365 + y.l365) ? y.months : null); if (!m) return null; const k = m.slice(12 - y.of), h = med(k); return h ? k.filter(v => v >= h * .25).length / k.length : k.filter(v => v > 0).length / k.length; };
+function outlook(cs) {
+  const o = {n:cs.length}, d = cs.filter(c => c.rise && c.rise.d != null).map(c => c.rise.d).sort((a, b) => a - b);
+  o.riseN = d.length;
+  if (d.length >= 5) { o.rise = med(d); o.lo = d[Math.floor(d.length * .25)]; o.hi = d[Math.ceil(d.length * .75) - 1]; }
+  const st_ = cs.map(steadyL).filter(x => x != null), old = cs.filter(c => c.channel_age_days >= 730 && state(c)), ok = old.filter(c => state(c) !== 'down').length;
+  o.stN = st_.length; o.oldN = old.length; o.ok = ok;
+  if (st_.length >= 5 && old.length >= 5) { o.steady = med(st_); const a = o.steady >= .75, b = ok / old.length >= .5; o.long = a && b ? 'yes' : a || b ? 'mid' : 'no'; }
+  const sh = cs.filter(c => c.ever && c.ever.days >= 7 && speaks(c, 'l')); o.shN = sh.length;
+  if (sh.length >= 5) { o.share = med(sh.map(c => c.ever.share)); o.early = med(sh.map(c => c.ever.days)) < 21; o.ever = o.share >= .6 ? 'yes' : o.share >= .35 ? 'mid' : 'no'; }
+  return o;
+}
+
 // ---------- similar channels
 let IDF = null;
 const words = c => c._w || (c._w = new Set([...(c.keywords || []), ...(c.terms || [])].map(x => x.toLowerCase().replace(/[\s_]+/g, ''))));
@@ -432,6 +484,7 @@ function load(d, sampleFlag) {
   const cc = {}; ALL.forEach(c => { if (c.country) cc[c.country] = (cc[c.country] || 0) + 1; });
   const none = ALL.filter(c => !c.country).length, known = Object.keys(cc).length;
   $('#land').innerHTML = `<option value="">${known ? 'All countries' : 'Countries: after the next run'}</option>` + Object.entries(cc).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<option value="${esc(k)}">${esc(land(k))} · ${v}</option>`).join('') + (known && none ? `<option value="-">Not set · ${none}</option>` : '');
+  $('#niches').innerHTML = D.niches.filter(n => n.id !== 'discovered').map(n => `<option value="${esc(n.name)}">`).join('');
   $('#land').disabled = !known; if (st.land && st.land !== '-' && !cc[st.land]) st.land = ''; $('#land').value = st.land;
   route();
 }
@@ -456,14 +509,15 @@ const tags = (c, nm) => [
   `<span class="tag">${esc(({'Faceless':'Faceless', 'Has face':'Has face', 'Unclear':'Face unclear'})[c.faceless] || 'Face not checked')}</span>`,
   c.on_topic === false && c._n.id !== 'discovered' ? '<span class="tag" title="Its titles and tags do not mention this niche">Loosely related</span>' : ''].join('');
 const gainLine = c => G(c) ? `Gained ${fmt(G(c).g7)} views in 7 days${ratio(c) ? ` (${chg(ratio(c))} on the week before)` : ''}${G(c).s7 ? `, ${G(c).s7 > 0 ? '+' : '−'}${fmt(Math.abs(G(c).s7))} subs` : ''}` : 'Growth shows after a week of snapshots';
-function row(c, r, max, nm) {
+function row(c, r, max, nm, extra = '') {
   const sh = vids(c).slice(0, 6), v = V(c) || 0, part = st.win > 28 && c.year && c.year.days < st.win;
   return `<article class="ch${r === 1 ? ' r1' : ''}">
     <div class="rk d">${r}</div>
     <div class="who">${avatar(c)}<div>${name(c)}
       <div class="meta">${esc([c.handle, ageTxt(c.channel_age_days), c.subscribers == null ? 'subs hidden' : fmt(c.subscribers) + ' subs', plural(N(c) || 0, 'upload') + ' in ' + winTxt()].filter(Boolean).join(' · '))}</div>
       <div class="meta">${esc(gainLine(c))}</div>
-      <div class="tags">${tags(c, nm)}</div>
+      ${st.fmt === 'l' && riseTxt(c) ? `<div class="meta">${esc(riseTxt(c))}</div>` : ''}
+      <div class="tags">${extra}${tags(c, nm)}</div>
       <a class="more" href="#/c/${esc(c.id)}">Growth and similar channels →</a>
     </div>${starBtn(c)}</div>
     <div class="num"><b class="d">${fmt(v)}</b><span>${FMT[st.fmt]} views, ${winTxt()}${part ? ` (only the last ${c.year.days} days read)` : ''}</span><div class="trk"><i style="width:${(v/max*100).toFixed(1)}%"></i></div><span>Best ${fmt(best(c))} · avg ${fmt(v/Math.max(1, N(c) || 1))}</span></div>
@@ -474,6 +528,7 @@ function row(c, r, max, nm) {
 const SORTS = {
   home:{scope:'Best scope', views:'Most views', mom:'Rising fastest', room:'Most room for new', comp:'Lowest competition'},
   list:{views:'Most views', gain:'Most views gained (7 days)', grow:'Fastest growing', subs7:'Most subs gained (7 days)', ever:'Most evergreen', best:'Biggest single video', avg:'Views per upload', young:'Youngest channel', subs:'Most subscribers'},
+  find:{best:'Growing best', views:'Most views', young:'Youngest channel', rise:'Took off fastest', subs:'Most subscribers'},
   videos:{x:'Biggest outlier', views:'Most views', fresh:'Newest'},
   topics:{score:'Best chance', mom:'Rising fastest', med:'Most views', channels:'Most channels'}};
 const ORDER = {views:c => -V(c), gain:c => -(G(c) ? G(c).g7 : -1), grow:c => -(G(c) && G(c).g7 >= 5e5 ? ratio(c) || 1 + (subPct(c) || 0) : -1), subs7:c => -(G(c) && G(c).s7 || 0), ever:c => -everRank(c), best:c => -best(c), avg:c => -(V(c) / Math.max(1, N(c) || 1)), young:c => c.channel_age_days, subs:c => -(c.subscribers || 0)};
@@ -482,6 +537,10 @@ function page(p, sorts, back) {
   document.querySelectorAll('.nav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.p === (p === 'niche' ? 'home' : p === 'c' ? '' : p)));
   $('#back').hidden = !back; if (back) { $('#back').href = back[0]; $('#back').textContent = '← ' + back[1]; }
   if (sorts) { st.on = sorts; st.sort = st.sorts[sorts] || Object.keys(SORTS[sorts])[0]; $('#sort').innerHTML = Object.entries(SORTS[sorts]).map(([k, v]) => `<option value="${k}">${v}</option>`).join(''); $('#sort').value = st.sort; }
+  const fd = p === 'find'; $('#q').placeholder = fd ? 'Niche, for example horror or roblox' : 'Search channel, title, keyword'; $('#q').setAttribute('aria-label', fd ? 'Niche' : 'Search');
+  fd ? $('#q').setAttribute('list', 'niches') : $('#q').removeAttribute('list');
+  if ($('#q').value.trim() !== (fd ? st.fq : st.q).trim()) $('#q').value = fd ? st.fq : st.q;
+  $('#land').value = fd ? st.fland : st.land;
   $('#note').hidden = !isSample; $('#count').textContent = '';
   $('#note').textContent = 'Example data: every channel, number and thumbnail below is made up to show the design. Real YouTube channels appear after the first GitHub run.';
 }
@@ -500,10 +559,10 @@ function home() {
   page('home', 'home');
   const part = (o, i) => o.parts[i] && o.parts[i].v != null ? o.parts[i].v : -1;
   const key = {scope:r => -(r.o.score ?? -1), views:r => -r.v, mom:r => -(r.o.mom ?? -1), room:r => -part(r.o, 1), comp:r => -part(r.o, 3)}[st.sort];
-  const ranked = D.niches.map(n => { const o = scope(n), t = base(n.channels).filter(c => onTopic(c) && V(c) > 0).sort((a, b) => V(b) - V(a)).slice(0, 20); return {n, o, t, v:sum(t.map(c => V(c)))}; }).sort((a, b) => key(a) - key(b) || b.v - a.v);
+  const ranked = D.niches.map(n => { const o = scope(n), t = base(n.channels).filter(c => onTopic(c) && V(c) > 0).sort((a, b) => V(b) - V(a)).slice(0, 20); return {n, o, t, v:sum(t.map(c => V(c)))}; }).filter(r => !(r.n.long && st.fmt === 's')).sort((a, b) => key(a) - key(b) || b.v - a.v);
   const by = f => ranked.slice().sort((a, b) => f(b) - f(a))[0], s = by(r => r.o.score ?? -1), v = by(r => r.v), m = by(r => r.o.mom ?? -1), e = by(r => part(r.o, 1));
   $('#h1').textContent = s && s.o.score != null ? `${s.n.name} has the best scope right now: ${s.o.score} out of 100` : 'Not enough channels for these filters';
-  $('#rule').textContent = `${D.niches.length} niches scored for ${picked()}. The score weighs demand, room for new channels, momentum, competition and how long videos keep earning. ${when()} ${missing(ALL)}`;
+  $('#rule').textContent = `${ranked.length} niches scored for ${picked()}. The score weighs demand, room for new channels, momentum, competition and how long videos keep earning. ${when()} ${missing(ALL)}`;
   $('#figs').innerHTML = fig(v && v.v ? v.n.name : '–', v ? `most views: top 20 pulled ${fmt(v.v)} in ${winTxt()}` : '') + fig(m && m.o.mom != null ? m.n.name : '–', m && m.o.mom != null ? `strongest week: typical channel ${chg(m.o.mom)}` : 'momentum needs more snapshots')
     + fig(e && part(e.o, 1) >= 0 ? e.n.name : '–', e && e.o.hits ? `most open: ${e.o.sm} of ${e.o.hits} big channels are small or new` : 'most open') + fig(base(ALL).filter(fast).length, 'channels growing fast');
   $('#view').innerHTML = `<div class="grid">${ranked.map((r, i) => {
@@ -571,6 +630,45 @@ function channel(c) {
     ${strip('Top Shorts, last 28 days', vids(c, 's', 28))}${strip('Top long-form, last 28 days', vids(c, 'l', 28))}${strip('Best of the last year', (c.top_year || []).slice().sort((a, b) => b.views - a.views))}`;
 }
 
+function find() {
+  page('find', 'find'); $('#figs').innerHTML = '';
+  const old = [st.fmt, st.win], q = st.fq.trim(), hit = matcher(q), seg = $('.seg.only-f');
+  const here = c => (!st.fland || (st.fland === '-' ? !c.country : c.country === st.fland)) && (!st.face || c.faceless === 'Faceless');
+  const all = hit ? ALL.filter(c => isLong(c) && hit(c)) : [], mine = all.filter(here), of = a => mine.filter(c => inAge(c, a));
+  const where = st.fland === '-' ? 'with no country set' : st.fland ? 'from ' + (st.fland === 'US' ? 'the USA' : land(st.fland)) : 'from all countries';
+  seg.innerHTML = Object.entries(AGES).map(([k, a]) => `<button data-age="${k}" aria-pressed="${k === st.age}" title="Channels made ${a[3]}">${a[0]}</button>`).join('');
+  $('#h1').textContent = hit ? `${q[0].toUpperCase() + q.slice(1)}: long-form channels` : 'Search a niche, see who grew in it';
+  $('#rule').textContent = hit ? `Channels made ${AGES[st.age][3]}, ${where}, that do well with long-form today. ${when()}` : 'Type a niche and pick how long ago the channels were made. You get the long-form channels of that age that do well today, how long growing takes in the niche, and whether it lasts.';
+  LIST = [];
+  const chips = `<div class="pick">${D.niches.filter(n => n.id !== 'discovered').map(n => `<a class="pill" href="#/find/${encodeURIComponent(n.name)}">${esc(n.name)}</a>`).join('')}</div>`;
+  if (!all.length) {
+    $('#view').innerHTML = hit ? `<div class="empty">No tracked long-form channel matches "${esc(q)}" yet.<br>Try a wider word or one of the niches below. To track a new niche every day, add it to niches.json.</div>${chips}` : `<section class="sec"><h2>Niches searched every day</h2>${chips}<p class="hint">Any other word works too, as long as tracked channels use it in their name, tags or titles.</p></section>`;
+    return;
+  }
+  const o = outlook(all), V3 = {yes:'good', mid:'mid', no:'bad'};
+  const growT = o.rise != null ? [`<p class="d">${o.rise <= 30 ? '' : 'About '}${esc(months(o.rise))}</p>`, `Typical time from the first long-form video to 100K views in 30 days. ${o.hi <= 30 ? 'Three in four channels made it in the first month.' : o.lo <= 30 ? `One in four made it in the first month, one in four needed more than ${months(o.hi).toLowerCase()}.` : `Half of the channels took between ${months(o.lo).toLowerCase()} and ${months(o.hi).toLowerCase()}.`} Read from ${plural(o.riseN, 'channel')}.`]
+    : ['<p class="d">Not known yet</p>', `Needs 5 channels read from their first video, has ${o.riseN}. About 240 channels are read every day.`];
+  const longT = o.long ? [`<p class="d vd ${V3[o.long]}">${{yes:'Yes, long-term', mid:'Partly', no:'No, short-lived'}[o.long]}</p>`, `A typical channel had strong uploads in ${Math.round(o.steady * 12)} of 12 months, and ${o.ok} of ${o.oldN} channels over 2 years old are still growing or steady.`]
+    : ['<p class="d">Not known yet</p>', `Needs 5 year scans and 5 channels over 2 years old with known growth, has ${o.stN} and ${o.oldN}.`];
+  const everT = o.ever ? [`<p class="d vd ${V3[o.ever]}">${{yes:'Yes, evergreen', mid:'Partly', no:'No, needs fresh videos'}[o.ever]}</p>`, `${Math.round(o.share * 100)}% of new views come from older videos${o.early ? ', an early read until there are 3 weeks of snapshots' : ''}. Measured on ${plural(o.shN, 'channel')}.`]
+    : ['<p class="d">Not known yet</p>', `Needs 5 long-form channels with a week of daily snapshots, has ${o.shN}.`];
+  const panel = `<section class="ans">${[['How long does it take to grow here?', growT], ['Is it a long-term niche?', longT], ['Is it evergreen?', everT]].map(([h, [b, t]]) => `<div><h2>${h}</h2>${b}<p>${esc(t)}</p></div>`).join('')}<p class="hint">For the whole niche: ${plural(o.n, 'long-form channel')} of every age and country. The age and country you pick only change the list below.${o.n < 20 ? ' With this few channels, treat the answers as a hint.' : ''}</p></section>`;
+  const band = of(st.age), slow = band.filter(c => state(c) === 'down'), f = st.slow ? band : band.filter(c => state(c) !== 'down');
+  [st.fmt, st.win] = ['l', 28];
+  const rank = {up:0, flat:1, '':2, down:3}, key = {best:c => rank[state(c)], views:() => 0, young:c => c.channel_age_days, rise:c => c.rise && c.rise.d != null ? c.rise.d : 1e9, subs:c => -(c.subscribers || 0)}[st.sort];
+  f.sort((a, b) => key(a) - key(b) || V(b) - V(a)); LIST = f;
+  const max = Math.max(...f.map(c => V(c)), 1), show = f.slice(0, st.shown);
+  const other = Object.keys(AGES).filter(a => a !== 'all' && a !== st.age && of(a).length).map(a => `<button class="pill" data-age="${a}">${AGES[a][0]} · ${of(a).length}</button>`).join(' ');
+  const abroad = all.filter(c => inAge(c, st.age) && (!st.face || c.faceless === 'Faceless')).length - band.length, unset = st.fland && st.fland !== '-' ? all.filter(c => inAge(c, st.age) && !c.country && (!st.face || c.faceless === 'Faceless')).length : 0;
+  const rest = st.fland && abroad > 0 ? `<button class="pill" data-everywhere>All countries · ${abroad + band.length}</button>` : '';
+  $('#count').textContent = plural(f.length, 'channel');
+  $('#view').innerHTML = panel + (slow.length ? `<p class="hint">${plural(slow.length, 'channel')} of this age ${slow.length === 1 ? 'is' : 'are'} slowing down${st.slow ? '.' : ' and hidden.'} <button class="pill" data-slow>${st.slow ? 'Hide' : 'Show'} ${slow.length === 1 ? 'it' : 'them'}</button></p>` : '')
+    + (f.length ? show.map((c, i) => { const [k, t] = STATE[state(c)]; return row(c, i + 1, max, null, `<span class="tag ${k}">${t}</span>`); }).join('') : `<div class="empty">No channel made ${AGES[st.age][3]} ${esc(where)} is doing well with long-form here right now.</div>`)
+    + (f.length > show.length ? `<div class="empty"><button class="pill" id="more">Show more (${f.length - show.length} left)</button></div>` : '')
+    + (f.length < 10 && (other || rest) ? `<section class="sec"><h2>Look wider</h2><div class="pick">${rest}${other}</div>${unset ? `<p class="hint">${unset} of the others ${unset === 1 ? 'has' : 'have'} no country set on YouTube, so ${unset === 1 ? 'it' : 'they'} could still be ${esc(where)}.</p>` : ''}</section>` : '');
+  [st.fmt, st.win] = old;
+}
+
 function videos() {
   page('videos', 'videos'); counts(ALL);
   const cs = pass(ALL, true), all = cs.flatMap(c => vids(c).map(v => ({c, v, x:v.views / (typical(c, v.f) || Infinity)}))).filter(r => r.x >= 5 && r.v.views >= Math.max(1e5, st.min) && r.v.views < TOP(st.min || 0));
@@ -606,19 +704,20 @@ function route() {
   let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (e) {}
   $('.bar').hidden = false;
   const c = h.startsWith('/c/') && BY.get(h.slice(3)), n = D.niches.find(x => x.id === h);
-  if (c) channel(c); else if (n) niche(n); else if (h === '/channels') channels(); else if (h === '/videos') videos(); else if (h.startsWith('/topics')) topics(h.slice(8)); else home();
+  if (c) channel(c); else if (n) niche(n); else if (h === '/channels') channels(); else if (h === '/videos') videos(); else if (h === '/find' || h.startsWith('/find/')) { const q = h.slice(6); if (q.trim() !== st.fq.trim()) st.fq = q; find(); } else if (h.startsWith('/topics')) topics(h.slice(8)); else home();
 }
 function sync() {
   document.querySelectorAll('[data-win]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.win === st.win));
   document.querySelectorAll('[data-fmt]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fmt === st.fmt));
   $('#faceless').setAttribute('aria-pressed', st.face); $('#starred').setAttribute('aria-pressed', st.star);
-  $('#min').value = st.min; $('#type').value = st.type; $('#land').value = st.land; $('#q').value = st.q;
-}
+  $('#min').value = st.min; $('#type').value = st.type; }
 const change = o => { Object.assign(st, {shown:30}, o); sync(); route(); };
 function csv() {
-  const cols = [['Channel', c => c.channel], ['Link', c => c._url], ['Niche', c => c._n.name], ['Country', c => land(c.country)], ['Age (days)', c => c.channel_age_days], ['Subscribers', c => c.subscribers], [`${FMT[st.fmt]} views ${winTxt()}`, c => V(c)], ['Uploads', c => N(c)], ['Views gained 7 days', c => G(c) && G(c).g7], ['Change on week before', c => ratio(c) && (ratio(c) - 1).toFixed(3)], ['Subs gained 7 days', c => G(c) && G(c).s7], ['Evergreen', c => ever(c)], ['Face', c => c.faceless], ['Topics', c => (c.terms || c.keywords || []).join(' ')]];
+  const keep = [st.fmt, st.win]; if (finding()) [st.fmt, st.win] = ['l', 28];
+  const cols = [['Channel', c => c.channel], ['Link', c => c._url], ['Niche', c => c._n.name], ['Country', c => land(c.country)], ['Age (days)', c => c.channel_age_days], ['Subscribers', c => c.subscribers], [`${FMT[st.fmt]} views ${winTxt()}`, c => V(c)], ['Uploads', c => N(c)], ['Views gained 7 days', c => G(c) && G(c).g7], ['Change on week before', c => ratio(c) && (ratio(c) - 1).toFixed(3)], ['Subs gained 7 days', c => G(c) && G(c).s7], ['Evergreen', c => ever(c)], ['Days to take off (long-form)', c => c.rise && c.rise.d], ['Face', c => c.faceless], ['Topics', c => (c.terms || c.keywords || []).join(' ')]];
   const cell = v => { v = String(v ?? ''); if (/^[=+@\t\r]/.test(v) || /^-\D/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + [cols.map(c => cell(c[0])), ...LIST.map(x => cols.map(c => cell(c[1](x))))].map(r => r.join(',')).join('\r\n')], {type:'text/csv'}));
+  [st.fmt, st.win] = keep;
   a.download = 'channels.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
@@ -628,15 +727,19 @@ document.addEventListener('click', e => {
   if (s) { const k = s.dataset.star; stars.has(k) ? stars.delete(k) : stars.add(k); saveStars(); s.setAttribute('aria-pressed', stars.has(k)); if (st.star) route(); }
   else if (w) change({win:+w.dataset.win});
   else if (f) change({fmt:f.dataset.fmt});
+  else if (e.target.dataset.age) { st.shown = 30; st.age = e.target.dataset.age; route(); }
+  else if ('everywhere' in e.target.dataset) { st.shown = 30; st.fland = ''; route(); }
+  else if ('slow' in e.target.dataset) { st.slow = !st.slow; route(); }
   else if (e.target.id === 'more') { st.shown += 30; route(); }
   else if (e.target.id === 'reset') change({min:0, type:'', land:'', face:false, star:false, q:''});
 });
 window.addEventListener('hashchange', () => { st.shown = 30; route(); scrollTo({top:0}); });
 $('#min').addEventListener('change', e => change({min:+e.target.value}));
 $('#type').addEventListener('change', e => change({type:e.target.value}));
-$('#land').addEventListener('change', e => change({land:e.target.value}));
+$('#land').addEventListener('change', e => change(finding() ? {fland:e.target.value} : {land:e.target.value}));
 $('#sort').addEventListener('change', e => { st.sorts[st.on] = e.target.value; change({}); });
-let typing; $('#q').addEventListener('input', e => { clearTimeout(typing); typing = setTimeout(() => { st.q = e.target.value; st.shown = 30; route(); }, 150); });
+const finding = () => document.body.classList.contains('p-find');
+let typing; $('#q').addEventListener('input', e => { clearTimeout(typing); typing = setTimeout(() => { st.shown = 30; if (finding()) { st.fq = e.target.value; history.replaceState(null, '', '#/find' + (st.fq.trim() ? '/' + encodeURIComponent(st.fq.trim()) : '')); } else st.q = e.target.value; route(); }, 200); });
 $('#faceless').addEventListener('click', () => change({face:!st.face}));
 $('#starred').addEventListener('click', () => change({star:!st.star}));
 $('#csv').addEventListener('click', csv);

@@ -7,13 +7,16 @@ results/latest.json for the dashboard (index.html).
 
 Every run:
   1. Discovery: searches YouTube for new channels. Worldwide keywords (Shorts and
-     long-form), the next two countries of countries.json in their own language,
-     and a few rising topics that are not a niche yet ("Discovered").
+     long-form), long-form in the USA, the next two countries of countries.json in
+     their own language, and a few rising topics that are not a niche yet
+     ("Discovered"). Niches marked "long" in niches.json are only searched for
+     long-form in the USA.
   2. Snapshot: total views and subscribers of every channel. The difference between
      snapshots is the real growth (results/track.json).
   3. Measuring: views of the videos uploaded in the last 7 and 28 days.
   4. Year scan: some channels a day get their last 12 months read (3 months, 1 year,
-     evergreen).
+     evergreen). Long-form channels with up to 1,000 uploads are read from their first
+     video once, to see how long they took to take off.
 
 YouTube gives three separate free daily quotas and each is budgeted on its own:
 100 searches, 10,000 video-stats calls, 10,000 units for everything else.
@@ -52,15 +55,20 @@ API_KEY = os.environ.get("YT_API_KEY", "").strip()
 ONLY = {x.strip() for x in os.environ.get("ONLY", "").split(",") if x.strip()}    # e.g. "anime,roblox"
 RESET = {x.strip() for x in os.environ.get("RESET", "").split(",") if x.strip()}  # niches whose old pool is cleared
 KEYWORDS_PER_RUN = env_int("KEYWORDS_PER_RUN", 1)  # worldwide Shorts keywords per niche per run (rotating)
-LONG_PER_RUN = env_int("LONG_PER_RUN", 2)          # the same for long-form
+LONG_PER_RUN = env_int("LONG_PER_RUN", 1)          # the same for long-form
+LAND_LONG_PER_RUN = env_int("LAND_LONG_PER_RUN", 20)  # long-form searches in LONG_LAND, "long" niches first
+LONG_LAND = os.environ.get("LONG_LAND", "").strip() or "US"
 COUNTRIES_PER_RUN = env_int("COUNTRIES_PER_RUN", 2)
-EXPLORE_PER_RUN = env_int("EXPLORE_PER_RUN", 5)    # rising topics searched per run
+EXPLORE_PER_RUN = env_int("EXPLORE_PER_RUN", 3)    # rising topics searched per run
 NEW_PER_NICHE = env_int("NEW_PER_NICHE", 40)       # new channels measured per niche per run
 MAX_POOL = env_int("MAX_POOL", 120)                # channels kept per niche by Shorts views ...
-MAX_LONG = env_int("MAX_LONG", 40)                 # ... plus the best by long-form views ...
+MAX_LONG = env_int("MAX_LONG", 60)                 # ... plus the best by long-form views ...
 MAX_YOUNG = env_int("MAX_YOUNG", 30)               # ... plus the best channels under 6 months old
 YEAR_SCANS = env_int("YEAR_SCANS", 300)            # channels whose last 12 months are read per run
 YEAR_PAGES = env_int("YEAR_PAGES", 10)             # 50 uploads per page
+LIFE_PAGES = env_int("LIFE_PAGES", 20)             # pages read once to see how a long-form channel took off
+LONG_MIN = 20_000                                  # long-form views in 28 days that make a channel count as long-form
+TAKE_OFF = 100_000                                 # long-form views from 30 days of uploads = the channel took off
 MAX_SHORT_SECONDS = env_int("MAX_SHORT_SECONDS", 180)
 WORKERS = env_int("WORKERS", 8)
 REGION = os.environ.get("REGION", "").strip()
@@ -219,12 +227,18 @@ def plan_searches(niches, state, topics):
         return [kws[(start + i) % len(kws)] for i in range(min(n, len(kws)))]
 
     turn = state["long_turn"] = state.get("long_turn", 0) + 1
+    long_only, niches = [n for n in niches if n.get("long")], [n for n in niches if not n.get("long")]
     for n in niches:
         for j, q in enumerate(take(n["id"], n["keywords"], KEYWORDS_PER_RUN)):
             plan.append((n["id"], q, "short", 7 if (turn + j) % 2 else 30, REGION, ""))
     for n in niches:
         for j, q in enumerate(take("long:" + n["id"], n["keywords"], LONG_PER_RUN)):
             plan.append((n["id"], q, "medium" if (turn + j) % 2 else "long", 30, REGION, ""))
+
+    room = max(0, LAND_LONG_PER_RUN - len(long_only))
+    for j, n in enumerate(long_only[:LAND_LONG_PER_RUN] + (take("land-long", niches, room) if niches else [])):
+        q = take("land:" + n["id"], n["keywords"], 1)[0]
+        plan.append((n["id"], q, "medium" if (turn + j) % 2 else "long", 30, LONG_LAND, "en" if LONG_LAND == "US" else ""))
 
     geo = load_json(ROOT / "countries.json", {})
     lands = geo.get("countries", [])
@@ -488,6 +502,10 @@ def year_numbers(shorts, longs, days):
     for r in shorts + longs:
         months[11 - min(11, int((TODAY - r[1]) / 30.42))] += r[2]
     y["months"] = months
+    lm = [0] * 12
+    for r in longs:
+        lm[11 - min(11, int((TODAY - r[1]) / 30.42))] += r[2]
+    y["lm"], y["l28"] = lm, sum(r[2] for r in within(longs, 28))
     known = [m for i, m in enumerate(months) if (11 - i) * 30.42 < days]
     mid = median(known) if known else 0
     y["active"], y["of"] = sum(m > 0 and m >= mid * 0.25 for m in known), len(known)
@@ -527,28 +545,58 @@ def measure_group(group, info, pool, track):
         ever = old_share(shorts, longs, track.get(cid, []))
         if ever:
             m["ever"] = ever
-        for k in ("first_seen", "year", "top_year"):
+        for k in ("first_seen", "year", "top_year", "rise"):
             if k in old:
                 m[k] = old[k]
         pool[cid] = (pool.get(cid, (nid, None))[0], m)
     return len(parts)
 
 
+def take_off(longs):
+    """Days from the first long-form video to the upload that brought 30 days of uploads to TAKE_OFF views (d is None if never)."""
+    rows = sorted(longs, key=lambda r: r[1])
+    if not rows:
+        return None
+    out = {"first": datetime.fromtimestamp(rows[0][1] * 86400, timezone.utc).strftime("%Y-%m-%d"), "d": None}
+    start = total = 0
+    for i, r in enumerate(rows):
+        total += r[2]
+        while r[1] - rows[start][1] > 30:
+            total -= rows[start][2]
+            start += 1
+        if total >= TAKE_OFF:
+            return {**out, "d": round(r[1] - rows[0][1]), "n": i + 1}
+    return out
+
+
+def needs_life(c, ch):
+    """A long-form channel whose take-off is not known yet and that is small enough to read completely."""
+    return (ch.get("long_28d", 0) >= LONG_MIN and (ch.get("rise") or {}).get("d") is None
+            and int(c.get("statistics", {}).get("videoCount", 0)) <= LIFE_PAGES * 50)
+
+
 def scan_years(cids, info, pool):
-    """Reads the last 12 months of the given channels: 3-month and 1-year views, and how steady they were."""
+    """Reads the last 12 months of the given channels (all their uploads where needs_life): 3-month and 1-year views,
+    how steady they were, and how long a long-form channel took to take off."""
     done = 0
     for group in chunks(cids, 25):
-        if exhausted & {"main"}:
+        if any(b in exhausted or used[b] > BUDGET[b] * 0.93 for b in ("main", "stats")):
+            print("Budget for the year scans reached", flush=True)
             break
-        got = [(c, r) for c, r in zip(group, pmap(lambda c: uploads_since(info[c], 365, YEAR_PAGES), group)) if r]
+        life = {c for c in group if needs_life(info[c], pool[c][1])}
+        read = lambda c: uploads_since(info[c], 36500, LIFE_PAGES) if c in life else uploads_since(info[c], 365, YEAR_PAGES)
+        got = [(c, r) for c, r in zip(group, pmap(read, group)) if r]
         stats, complete = video_stats(v for _, (ups, _) in got for v, _ in ups)
         tops = {}
         for cid, (ups, whole) in got:
             if not complete and any(v not in stats for v, _ in ups):
                 continue
             shorts, longs = split(ups, stats)
-            days = 365 if whole else int(TODAY - ups[-1][1])
             ch = pool[cid][1]
+            if cid in life and whole:
+                ch["rise"] = take_off(longs)
+            shorts, longs = within(shorts, 365), within(longs, 365)
+            days = 365 if whole else min(365, int(TODAY - ups[-1][1]))
             ch["year"] = year_numbers(shorts, longs, days)
             tops[cid] = [(r, f) for rows, f in ((shorts, "s"), (longs, "l")) for r in [r for r in rows if TODAY - r[1] > 28][:4]]
             done += 1
@@ -634,12 +682,12 @@ def find_topics(pool, niches, local):
     return out[:200]
 
 
-def keep_best(chans):
+def keep_best(chans, long_only=False):
     """The best channels of a niche by Shorts views, by long-form views, and the best young ones."""
     alive = [c for c in chans if views_28(c) > 0 or c.get("views_30d", 0) > 0]
     top = lambda key, n, cs: sorted(cs, key=key, reverse=True)[:n]
-    keep = {id(c): c for c in top(lambda c: c.get("views_30d", 0), MAX_POOL, alive)
-            + top(lambda c: c.get("long_28d", 0), MAX_LONG, [c for c in alive if c.get("long_28d")])
+    keep = {id(c): c for c in top(lambda c: c.get("views_30d", 0), 0 if long_only else MAX_POOL, alive)
+            + top(lambda c: c.get("long_28d", 0), MAX_LONG * 2 if long_only else MAX_LONG, [c for c in alive if c.get("long_28d")])
             + top(views_28, MAX_YOUNG, [c for c in alive if c["channel_age_days"] <= 180])}
     return list(keep.values())
 
@@ -689,9 +737,9 @@ def main():
     listed = niches + [{"id": "discovered", "name": "Discovered", "keywords": []}] * bool(by_niche.get("discovered"))
     out_niches, kept = [], {}
     for n in listed:
-        chans = sorted(keep_best(by_niche.get(n["id"], [])), key=lambda c: c.get("views_7d", 0), reverse=True)
+        chans = sorted(keep_best(by_niche.get(n["id"], []), n.get("long")), key=lambda c: c.get("views_7d", 0), reverse=True)
         kept.update({c["id"]: (n["id"], c) for c in chans})
-        out_niches.append({"id": n["id"], "name": n["name"], "keywords": n["keywords"], "channels": chans,
+        out_niches.append({"id": n["id"], "name": n["name"], "keywords": n["keywords"], **({"long": True} if n.get("long") else {}), "channels": chans,
                            "views_7d": sum(c.get("views_7d", 0) for c in chans[:20])})
     out_niches.sort(key=lambda n: n["views_7d"], reverse=True)
     meta = {"run_at": prev.get("meta", {}).get("run_at") if rebuild else NOW.isoformat(timespec="seconds"),
@@ -751,14 +799,26 @@ def collect(niches, pool, track, state, topics):
         if i % 5 == 4:
             print(f"  measured {done}  quota {dict(used)}", flush=True)
 
-    # last 12 months: channels never scanned first, the biggest of each niche first
-    ranks, todo = Counter(), []
-    for cid, (nid, ch) in sorted(((c, p) for c, p in pool.items() if p[1] and c in info), key=lambda x: -views_28(x[1][1])):
-        at = ch.get("year", {}).get("at")
-        ranks[nid] += 1
-        if at is None or TODAY - at > 28:
-            todo.append((at or 0, ranks[nid], cid))
-    print(f"Year scans: {scan_years([c for _, _, c in sorted(todo)[:YEAR_SCANS]], info, pool)} of {len(todo)} waiting", flush=True)
+    # last 12 months. Four in five scans go to long-form channels whose take-off is unknown, the rest to channels
+    # never scanned or scanned over 28 days ago. The biggest of each niche first.
+    todo = year_todo({c: p for c, p in pool.items() if p[1] and c in info}, info)
+    print(f"Year scans: {scan_years(todo[:YEAR_SCANS], info, pool)} of {len(todo)} waiting", flush=True)
+
+
+def year_todo(pool, info):
+    """Channel ids in the order they should be scanned."""
+    def ranked(size):
+        ranks = Counter()
+        for cid, (nid, ch) in sorted(pool.items(), key=lambda x: -size(x[1][1])):
+            ranks[nid] += 1
+            yield ch.get("year", {}).get("at"), ranks[nid], cid
+    old = lambda at: at is None or TODAY - at > 28
+    # a channel that was read from the start and never took off is only read again after 28 days
+    life = [cid for at, _, cid in sorted(ranked(lambda ch: ch.get("long_28d", 0)), key=lambda r: r[1])
+            if needs_life(info[cid], pool[cid][1]) and ("rise" not in pool[cid][1] or old(at))]
+    first = life[:YEAR_SCANS * 4 // 5]
+    rest = [cid for _, _, cid in sorted((at or 0, k, cid) for at, k, cid in ranked(views_28) if old(at)) if cid not in set(first)]
+    return first + rest + [c for c in life[len(first):] if c not in set(rest)]
 
 
 SLIM = ("id", "channel", "handle", "avatar", "country", "channel_created", "channel_age_days", "subscribers", "channel_total_views", "views_7d", "views_28d",

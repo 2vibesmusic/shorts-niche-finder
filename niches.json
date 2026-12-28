@@ -16,5 +16,17 @@
   {"id": "facts", "name": "Facts", "keywords": ["facts you didnt know", "history facts", "science facts", "did you know", "interesting facts", "space facts", "psychology facts", "geography facts"]},
   {"id": "food", "name": "Food & cooking", "keywords": ["cooking recipe", "street food", "food asmr", "recipe shorts", "mukbang", "easy recipe", "food hacks", "cake decorating"]},
   {"id": "diy-hacks", "name": "DIY & life hacks", "keywords": ["life hacks", "diy crafts", "experiment", "diy", "tips and tricks", "home hacks", "crafts", "science experiment"]},
-  {"id": "kids", "name": "Kids cartoons", "keywords": ["nursery rhymes", "kids cartoon", "toys", "kids songs", "baby songs", "toy unboxing", "kids learning", "cartoon for kids"]}
+  {"id": "kids", "name": "Kids cartoons", "keywords": ["nursery rhymes", "kids cartoon", "toys", "kids songs", "baby songs", "toy unboxing", "kids learning", "cartoon for kids"]},
+  {"id": "horror", "name": "Horror", "long": true, "keywords": ["horror stories", "scary stories", "horror game", "creepypasta", "true scary stories", "horror movie", "paranormal", "haunted"]},
+  {"id": "true-crime", "name": "True crime", "long": true, "keywords": ["true crime", "true crime documentary", "unsolved mystery", "cold case", "missing person case", "serial killer documentary", "interrogation", "detective case"]},
+  {"id": "history", "name": "History & documentaries", "long": true, "keywords": ["history documentary", "ancient history", "world war 2 documentary", "roman empire", "medieval history", "military history", "documentary", "lost civilization"]},
+  {"id": "money", "name": "Money & business", "long": true, "keywords": ["personal finance", "investing for beginners", "make money online", "business documentary", "side hustle", "real estate", "stock market", "entrepreneur"]},
+  {"id": "self-improvement", "name": "Psychology & self-improvement", "long": true, "keywords": ["psychology", "self improvement", "motivation", "stoicism", "productivity", "discipline", "philosophy", "dark psychology"]},
+  {"id": "tech", "name": "Tech & AI tools", "long": true, "keywords": ["ai tools", "tech review", "chatgpt tutorial", "smartphone review", "coding tutorial", "pc build", "gadgets", "artificial intelligence"]},
+  {"id": "space-science", "name": "Space & science", "long": true, "keywords": ["space documentary", "universe", "black hole", "physics explained", "engineering", "ocean documentary", "nasa", "science documentary"]},
+  {"id": "health", "name": "Health & fitness", "long": true, "keywords": ["home workout", "weight loss", "healthy habits", "yoga", "nutrition", "bodybuilding", "mental health", "doctor explains"]},
+  {"id": "travel", "name": "Travel & outdoors", "long": true, "keywords": ["travel vlog", "solo travel", "camping", "van life", "survival", "travel guide", "hiking", "bushcraft"]},
+  {"id": "cars", "name": "Cars & machines", "long": true, "keywords": ["car review", "car restoration", "supercars", "engine rebuild", "truck driver", "mechanic", "motorcycle", "heavy equipment"]},
+  {"id": "podcasts", "name": "Podcasts & interviews", "long": true, "keywords": ["podcast", "podcast full episode", "interview", "celebrity interview", "podcast clips", "debate", "conversation", "comedy podcast"]},
+  {"id": "relax", "name": "Music & relaxing", "long": true, "keywords": ["lofi", "sleep music", "ambience", "rain sounds", "study music", "meditation music", "jazz music", "bedtime story for adults"]}
 ]

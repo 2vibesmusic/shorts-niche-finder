@@ -82,7 +82,47 @@ class Finder(unittest.TestCase):
             plan = f.plan_searches(niches, state, topics)
             self.assertLessEqual(len(plan), f.BUDGET["search"])
             lands |= {p[4] for p in plan if p[5]}
+            for n in niches:                       # niches marked long: long-form in the USA only, every day
+                if n.get("long"):
+                    self.assertEqual([(p[2] != "short", p[4]) for p in plan if p[0] == n["id"]], [(True, "US")])
         self.assertEqual(len(lands), 16)
+
+    def test_take_off_is_the_first_strong_30_days(self):
+        rows = [("a", T - 400, 1000), ("b", T - 300, 60_000), ("c", T - 280, 50_000), ("d", T - 10, 900_000)]
+        r = f.take_off(rows)
+        self.assertEqual((r["d"], r["n"]), (120, 3))
+        self.assertIsNone(f.take_off([("a", T - 100, 60_000), ("b", T - 60, 60_000)])["d"])
+        self.assertIsNone(f.take_off([]))
+
+    def test_year_scan_reads_long_form_channels_from_the_start(self):
+        ups = [(f"v{i}", T - 5 - 40 * i) for i in range(20)]     # 765 days, all long-form
+        asked = []
+        real = f.uploads_since, f.video_stats, f.video_texts
+        f.uploads_since = lambda c, days, pages: asked.append(days) or ([u for u in ups if T - u[1] <= days], True)
+        f.video_stats = lambda ids: ({v: (200_000 if v == "v10" else 500, 600) for v in ids}, True)
+        f.video_texts = lambda ids: {v: {"title": v} for v in ids}
+        try:
+            info = {"x": {"statistics": {"videoCount": "20"}}, "big": {"statistics": {"videoCount": "5000"}}}
+            pool = {c: ("n", {"long_28d": 50_000}) for c in info}
+            self.assertEqual(f.scan_years(["x", "big"], info, pool), 2)
+        finally:
+            f.uploads_since, f.video_stats, f.video_texts = real
+        self.assertEqual(sorted(asked), [365, 36500])
+        self.assertEqual(pool["x"][1]["rise"]["d"], 360)
+        self.assertNotIn("rise", pool["big"][1])
+        self.assertEqual(pool["x"][1]["year"]["nl365"], pool["big"][1]["year"]["nl365"])
+        self.assertLess(max(pool["x"][1]["year"]["lm"]), 200_000)     # older videos stay out of the year
+
+    def test_scan_order_saves_room_for_channels_never_scanned(self):
+        life = {f"l{i}": ("n", {"long_28d": 50_000 + i}) for i in range(f.YEAR_SCANS + 50)}
+        rest = {f"s{i}": ("n", {"views_28d": 10**9}) for i in range(100)}
+        pool = {**life, **rest}
+        todo = f.year_todo(pool, {c: {"statistics": {"videoCount": "10"}} for c in pool})
+        self.assertEqual((len(todo), len(set(todo))), (len(pool), len(pool)))
+        self.assertEqual(sum(c in life for c in todo[:f.YEAR_SCANS * 4 // 5]), f.YEAR_SCANS * 4 // 5)
+        self.assertGreater(sum(c in rest for c in todo[:f.YEAR_SCANS]), 0)
+        done = {"a": ("n", {"long_28d": 50_000, "rise": {"d": None}, "year": {"at": T - 3}})}
+        self.assertEqual(f.year_todo(done, {"a": {"statistics": {"videoCount": "10"}}}), [])
 
 
 if __name__ == "__main__":

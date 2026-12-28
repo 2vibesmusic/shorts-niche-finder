@@ -39,12 +39,12 @@ Dashboard: https://2vibesmusic.github.io/shorts-niche-finder/
 1. About 95 searches: 36 for channels by the time they were made (each niche and age in turn, USA), 20 for long-form videos in the USA, 18 worldwide Shorts, 18 in the next country's own language, and 3 rising topics. The first 3 runs use nearly all of them for channels by age, to fill every niche.
 2. A snapshot of every channel's total views and subscribers. Growth is the difference between snapshots.
 3. Views of the videos uploaded in the last 30 days, for as many channels as the quota allows, oldest numbers first.
-4. A 12-month scan of up to 300 channels, biggest first. Every channel is scanned again after 28 days. Long-form channels with up to 1,000 uploads are read once from their first video, to see how long they took to reach 100K views from 30 days of uploads.
+4. A 12-month scan of up to 300 channels, biggest first. Every channel is scanned again after 28 days. Long-form channels with up to 1,000 uploads are read once from their first video, because many were made years before they started.
 
 ## Limits
 - YouTube's free quota per day is 100 searches, 10,000 video-stats calls and 10,000 units for the rest. The run stays below each. A second run on the same day will mostly run out.
 - Growth against the week before needs about 2 weeks of snapshots, and the full evergreen test needs 3 weeks.
 - "Views in 28 days" = current views of the videos uploaded in those 28 days. YouTube does not publish daily views of other channels.
 - A year scan reads at most 500 uploads, so very busy channels are covered for fewer months. The dashboard says so.
-- "Time to grow" counts only channels that made it and uses today's views of old videos, so a new channel should expect it to take longer.
+- "Time to grow" is the typical age of the channels that have about 10K, 100K or 1M subscribers now. It counts only channels that do well today, so a new channel should expect it to take longer.
 - Country is what the channel set on YouTube, and many leave it empty. Faceless is a guess from sample frames. Videos up to 3 minutes count as Shorts.

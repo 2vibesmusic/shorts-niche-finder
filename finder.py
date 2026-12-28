@@ -16,7 +16,7 @@ Every run:
   3. Measuring: views of the videos uploaded in the last 7 and 28 days.
   4. Year scan: some channels a day get their last 12 months read (3 months, 1 year,
      evergreen). Long-form channels with up to 1,000 uploads are read from their first
-     video once, to see how long they took to take off.
+     video once, to see when they really started.
 
 YouTube gives three separate free daily quotas and each is budgeted on its own:
 100 searches, 10,000 video-stats calls, 10,000 units for everything else.
@@ -69,9 +69,8 @@ MAX_LAND = env_int("MAX_LAND", 25)                 # ... and as many again that 
 MAX_YOUNG = env_int("MAX_YOUNG", 30)               # ... plus the best channels under 6 months old
 YEAR_SCANS = env_int("YEAR_SCANS", 300)            # channels whose last 12 months are read per run
 YEAR_PAGES = env_int("YEAR_PAGES", 10)             # 50 uploads per page
-LIFE_PAGES = env_int("LIFE_PAGES", 20)             # pages read once to see how a long-form channel took off
+LIFE_PAGES = env_int("LIFE_PAGES", 20)             # pages read once to see when a long-form channel really started
 LONG_MIN = 20_000                                  # long-form views in 28 days that make a channel count as long-form
-TAKE_OFF = 100_000                                 # long-form views from 30 days of uploads = the channel took off
 MAX_SHORT_SECONDS = env_int("MAX_SHORT_SECONDS", 180)
 WORKERS = env_int("WORKERS", 8)
 REGION = os.environ.get("REGION", "").strip()
@@ -597,32 +596,21 @@ def measure_group(group, info, pool, track):
     return len(parts)
 
 
-def take_off(longs):
-    """Days from the first long-form video to the upload that brought 30 days of uploads to TAKE_OFF views (d is None if never)."""
-    rows = sorted(longs, key=lambda r: r[1])
-    if not rows:
-        return None
-    out = {"first": datetime.fromtimestamp(rows[0][1] * 86400, timezone.utc).strftime("%Y-%m-%d"), "d": None}
-    start = total = 0
-    for i, r in enumerate(rows):
-        total += r[2]
-        while r[1] - rows[start][1] > 30:
-            total -= rows[start][2]
-            start += 1
-        if total >= TAKE_OFF:
-            return {**out, "d": round(r[1] - rows[0][1]), "n": i + 1}
-    return out
+def first_videos(shorts, longs):
+    """Dates of the first public video of any kind and of the first long-form one. Many channels were made years before they started."""
+    date = lambda rows: datetime.fromtimestamp(min(r[1] for r in rows) * 86400, timezone.utc).strftime("%Y-%m-%d") if rows else None
+    return {"start": date(shorts + longs), "first": date(longs)}
 
 
 def needs_life(c, ch):
-    """A long-form channel whose take-off is not known yet and that is small enough to read completely."""
-    return (ch.get("long_28d", 0) >= LONG_MIN and (ch.get("rise") or {}).get("d") is None
+    """A long-form channel whose first video is not known yet and that is small enough to read completely."""
+    return (ch.get("long_28d", 0) >= LONG_MIN and "start" not in (ch.get("rise") or {})
             and int(c.get("statistics", {}).get("videoCount", 0)) <= LIFE_PAGES * 50)
 
 
 def scan_years(cids, info, pool):
     """Reads the last 12 months of the given channels (all their uploads where needs_life): 3-month and 1-year views,
-    how steady they were, and how long a long-form channel took to take off."""
+    how steady they were, and when a long-form channel published its first video."""
     done = 0
     for group in chunks(cids, 25):
         if any(b in exhausted or used[b] > BUDGET[b] * 0.93 for b in ("main", "stats")):
@@ -639,7 +627,7 @@ def scan_years(cids, info, pool):
             shorts, longs = split(ups, stats)
             ch = pool[cid][1]
             if cid in life and whole:
-                ch["rise"] = take_off(longs)
+                ch["rise"] = first_videos(shorts, longs)
             shorts, longs = within(shorts, 365), within(longs, 365)
             days = 365 if whole else min(365, int(TODAY - ups[-1][1]))
             ch["year"] = year_numbers(shorts, longs, days)
@@ -842,7 +830,7 @@ def collect(niches, pool, track, state, topics):
         if i % 5 == 4:
             print(f"  measured {done}  quota {dict(used)}", flush=True)
 
-    # last 12 months. Four in five scans go to long-form channels whose take-off is unknown, the rest to channels
+    # last 12 months. Four in five scans go to long-form channels whose first video is unknown, the rest to channels
     # never scanned or scanned over 28 days ago. The biggest of each niche first.
     todo = year_todo({c: p for c, p in pool.items() if p[1] and c in info}, info)
     print(f"Year scans: {scan_years(todo[:YEAR_SCANS], info, pool)} of {len(todo)} waiting", flush=True)
@@ -856,9 +844,7 @@ def year_todo(pool, info):
             ranks[nid] += 1
             yield ch.get("year", {}).get("at"), ranks[nid], cid
     old = lambda at: at is None or TODAY - at > 28
-    # a channel that was read from the start and never took off is only read again after 28 days
-    life = [cid for at, _, cid in sorted(ranked(lambda ch: ch.get("long_28d", 0)), key=lambda r: r[1])
-            if needs_life(info[cid], pool[cid][1]) and ("rise" not in pool[cid][1] or old(at))]
+    life = [cid for _, _, cid in sorted(ranked(lambda ch: ch.get("long_28d", 0)), key=lambda r: r[1]) if needs_life(info[cid], pool[cid][1])]
     first = life[:YEAR_SCANS * 4 // 5]
     rest = [cid for _, _, cid in sorted((at or 0, k, cid) for at, k, cid in ranked(views_28) if old(at)) if cid not in set(first)]
     return first + rest + [c for c in life[len(first):] if c not in set(rest)]

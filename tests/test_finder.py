@@ -108,12 +108,10 @@ class Finder(unittest.TestCase):
         got = f.pick_new({"video": C(a=5), "known": C(a=9)}, {"ok": C(a=1), "big": C(a=1), "dead": C(a=1), "known": C(a=1)}, {"known": ("a", {})}, info)
         self.assertEqual(got, [("big", "a"), ("ok", "a"), ("video", "a")])
 
-    def test_take_off_is_the_first_strong_30_days(self):
-        rows = [("a", T - 400, 1000), ("b", T - 300, 60_000), ("c", T - 280, 50_000), ("d", T - 10, 900_000)]
-        r = f.take_off(rows)
-        self.assertEqual((r["d"], r["n"]), (120, 3))
-        self.assertIsNone(f.take_off([("a", T - 100, 60_000), ("b", T - 60, 60_000)])["d"])
-        self.assertIsNone(f.take_off([]))
+    def test_first_videos_of_any_kind_and_long_form(self):
+        r = f.first_videos([("s", 20000.5, 5)], [("b", 20100.5, 5), ("a", 20050.5, 5)])
+        self.assertEqual((r["start"], r["first"]), ("2024-10-04", "2024-11-23"))
+        self.assertEqual(f.first_videos([], []), {"start": None, "first": None})
 
     def test_year_scan_reads_long_form_channels_from_the_start(self):
         ups = [(f"v{i}", T - 5 - 40 * i) for i in range(20)]     # 765 days, all long-form
@@ -129,7 +127,8 @@ class Finder(unittest.TestCase):
         finally:
             f.uploads_since, f.video_stats, f.video_texts = real
         self.assertEqual(sorted(asked), [365, 36500])
-        self.assertEqual(pool["x"][1]["rise"]["d"], 360)
+        first = f.datetime.fromtimestamp((T - 765) * 86400, f.timezone.utc).strftime("%Y-%m-%d")
+        self.assertEqual(pool["x"][1]["rise"], {"start": first, "first": first})
         self.assertNotIn("rise", pool["big"][1])
         self.assertEqual(pool["x"][1]["year"]["nl365"], pool["big"][1]["year"]["nl365"])
         self.assertLess(max(pool["x"][1]["year"]["lm"]), 200_000)     # older videos stay out of the year
@@ -142,7 +141,7 @@ class Finder(unittest.TestCase):
         self.assertEqual((len(todo), len(set(todo))), (len(pool), len(pool)))
         self.assertEqual(sum(c in life for c in todo[:f.YEAR_SCANS * 4 // 5]), f.YEAR_SCANS * 4 // 5)
         self.assertGreater(sum(c in rest for c in todo[:f.YEAR_SCANS]), 0)
-        done = {"a": ("n", {"long_28d": 50_000, "rise": {"d": None}, "year": {"at": T - 3}})}
+        done = {"a": ("n", {"long_28d": 50_000, "rise": {"start": None, "first": None}, "year": {"at": T - 3}})}
         self.assertEqual(f.year_todo(done, {"a": {"statistics": {"videoCount": "10"}}}), [])
 
 

@@ -230,7 +230,7 @@ a.mini:hover{color:var(--red)}
     <p class="meta"><b>Views gained</b> is different: it is the real change in the channel's total views between daily snapshots, old videos included. Subscriber counts from YouTube are rounded to three digits.</p>
     <p class="meta"><b>Evergreen</b> needs two things: most new views come from videos older than about a month, and the channel had views in most months of the year. Until a channel has 3 weeks of snapshots it is judged on its months only and marked "early read".</p>
     <p class="meta"><b>Scope score</b> (0–100) = demand 30, room for new channels 25, momentum 20, competition 15, evergreen 10. It uses only channels whose titles or tags match the niche, and for long-form only those with 100K+ long-form views in 28 days. Momentum is compared with all tracked channels, because the tool finds channels at their peak and most slow down afterwards. Parts without enough data are left out and the rest is re-weighted. It is an estimate from the channels this tool found. The tool searches for the most-viewed videos, so it sees winners more than failures. Use it to compare niches, not as a promise of views.</p>
-    <p class="meta"><b>Niche search</b> looks only at channels with 20K+ long-form views in 28 days that make up at least a tenth of all their views. <b>Time to grow</b> is counted from a channel's first public long-form video to the upload that brought 30 days of uploads to 100K views, using today's views. It is read once for channels with up to 1,000 uploads. It counts only channels that made it, so a new channel should expect it to take longer.</p>
+    <p class="meta"><b>Niche search</b> looks only at channels with 20K+ long-form views in 28 days that make up at least a tenth of all their views. <b>Time to grow</b> is the typical age today of the channels that now have about 10K subscribers (4K to 25K), about 100K (40K to 250K) and about 1M (400K to 2.5M). Age counts from the first public video, or from the day the channel was made where the first video is not read yet, which can be earlier. YouTube does not publish when a channel passed a mark, so this is an estimate, and it counts only channels that do well today. A new channel should expect it to take longer.</p>
     <p class="meta"><b>Growing now</b> compares this week's gained views with the week before, new subscribers, and long-form views of the last 28 days with the two months before. A channel under 90 days old counts as growing when it already passes 20K.</p>
     <p class="meta"><b>Country</b> is what the channel set on YouTube; many leave it empty. <b>Faceless</b> is an automatic guess from sample frames, so check by eye. Videos up to 3 minutes count as Shorts.</p>
   </details>
@@ -442,13 +442,20 @@ function state(c) {
 }
 const STATE = {up:['g', 'Growing now'], flat:['', 'Steady'], down:['new', 'Slowing down'], '':['', 'Long-form growth not known yet']};
 const months = d => d <= 30 ? 'Under a month' : d < 700 ? plural(Math.round(d / 30.4), 'month') : (d / 365).toFixed(1).replace(/\.0$/, '') + ' years';
-const riseTxt = c => c.rise && c.rise.d != null ? `First long-form video ${new Date(c.rise.first + 'T12:00').toLocaleDateString(undefined, {month:'short', year:'numeric'})}, took off ${c.rise.d <= 30 ? 'in the first month' : 'after ' + months(c.rise.d).toLowerCase()}` : '';
+const run = () => Date.parse(D.meta.run_at || Date.now());
+const since = c => c.rise && c.rise.start ? Math.max(0, Math.round((run() - Date.parse(c.rise.start)) / 864e5)) : c.channel_age_days;
+const riseTxt = c => c.channel_age_days - since(c) >= 60 ? `First video ${new Date(c.rise.start + 'T12:00').toLocaleDateString(undefined, {month:'short', year:'numeric'})}, ${months(since(c)).toLowerCase()} ago` : '';
+// typical age of the channels that have about this many subscribers now
+const MARKS = [['10K', 4e3, 25e3], ['100K', 4e4, 25e4], ['1M', 4e5, 25e5]];
 // strong long-form months of the year; old scans mix in Shorts, so those only count for channels that are nearly all long-form
 const steadyL = c => { const y = c.year; if (!y || y.of < 6) return null; const m = y.lm || (y.s365 <= .2 * (y.s365 + y.l365) ? y.months : null); if (!m) return null; const k = m.slice(12 - y.of), h = med(k); return h ? k.filter(v => v >= h * .25).length / k.length : k.filter(v => v > 0).length / k.length; };
 function outlook(cs) {
-  const o = {n:cs.length}, d = cs.filter(c => c.rise && c.rise.d != null).map(c => c.rise.d).sort((a, b) => a - b);
-  o.riseN = d.length;
-  if (d.length >= 5) { o.rise = med(d); o.lo = d[Math.floor(d.length * .25)]; o.hi = d[Math.ceil(d.length * .75) - 1]; }
+  const o = {n:cs.length};
+  o.marks = MARKS.map(([t, lo, hi]) => { const a = cs.filter(c => c.subscribers >= lo && c.subscribers < hi).map(since).sort((x, y) => x - y); return {t, n:a.length, m:a.length >= 5 ? med(a) : null, lo:a[Math.floor(a.length * .25)], hi:a[Math.ceil(a.length * .75) - 1]}; });
+  // a smaller size cannot take longer than a bigger one: then the few channels it has are not typical
+  o.marks.forEach((m, i) => { m.odd = m.m != null && o.marks.slice(i + 1).some(x => x.m != null && x.m < m.m); });
+  o.marks.forEach(m => { if (m.odd) m.m = null; });
+  o.main = [o.marks[1], o.marks[2], o.marks[0]].find(m => m.m != null);
   const st_ = cs.map(steadyL).filter(x => x != null), old = cs.filter(c => c.channel_age_days >= 730 && state(c)), ok = old.filter(c => state(c) !== 'down').length;
   o.stN = st_.length; o.oldN = old.length; o.ok = ok;
   if (st_.length >= 5 && old.length >= 5) { o.steady = med(st_); const a = o.steady >= .75, b = ok / old.length >= .5; o.long = a && b ? 'yes' : a || b ? 'mid' : 'no'; }
@@ -517,7 +524,7 @@ function row(c, r, max, nm, extra = '') {
     <div class="who">${avatar(c)}<div>${name(c)}
       <div class="meta">${esc([c.handle, ageTxt(c.channel_age_days), c.subscribers == null ? 'subs hidden' : fmt(c.subscribers) + ' subs', plural(N(c) || 0, 'upload') + ' in ' + winTxt()].filter(Boolean).join(' · '))}</div>
       <div class="meta">${esc(gainLine(c))}</div>
-      ${st.fmt === 'l' && riseTxt(c) ? `<div class="meta">${esc(riseTxt(c))}</div>` : ''}
+      ${riseTxt(c) ? `<div class="meta">${esc(riseTxt(c))}</div>` : ''}
       <div class="tags">${extra}${tags(c, nm)}</div>
       <a class="more" href="#/c/${esc(c.id)}">Growth and similar channels →</a>
     </div>${starBtn(c)}</div>
@@ -529,7 +536,7 @@ function row(c, r, max, nm, extra = '') {
 const SORTS = {
   home:{scope:'Best scope', views:'Most views', mom:'Rising fastest', room:'Most room for new', comp:'Lowest competition'},
   list:{views:'Most views', gain:'Most views gained (7 days)', grow:'Fastest growing', subs7:'Most subs gained (7 days)', ever:'Most evergreen', best:'Biggest single video', avg:'Views per upload', young:'Youngest channel', subs:'Most subscribers'},
-  find:{best:'Growing best', views:'Most views', young:'Youngest channel', rise:'Took off fastest', subs:'Most subscribers'},
+  find:{best:'Growing best', views:'Most views', young:'Youngest channel', speed:'Grew fastest for its age', subs:'Most subscribers'},
   videos:{x:'Biggest outlier', views:'Most views', fresh:'Newest'},
   topics:{score:'Best chance', mom:'Rising fastest', med:'Most views', channels:'Most channels'}};
 const ORDER = {views:c => -V(c), gain:c => -(G(c) ? G(c).g7 : -1), grow:c => -(G(c) && G(c).g7 >= 5e5 ? ratio(c) || 1 + (subPct(c) || 0) : -1), subs7:c => -(G(c) && G(c).s7 || 0), ever:c => -everRank(c), best:c => -best(c), avg:c => -(V(c) / Math.max(1, N(c) || 1)), young:c => c.channel_age_days, subs:c => -(c.subscribers || 0)};
@@ -646,8 +653,9 @@ function find() {
     return;
   }
   const o = outlook(all), V3 = {yes:'good', mid:'mid', no:'bad'};
-  const growT = o.rise != null ? [`<p class="d">${o.rise <= 30 ? '' : 'About '}${esc(months(o.rise))}</p>`, `Typical time from the first long-form video to 100K views in 30 days. ${o.hi <= 30 ? 'Three in four channels made it in the first month.' : o.lo <= 30 ? `One in four made it in the first month, one in four needed more than ${months(o.hi).toLowerCase()}.` : `Half of the channels took between ${months(o.lo).toLowerCase()} and ${months(o.hi).toLowerCase()}.`} Read from ${plural(o.riseN, 'channel')}.`]
-    : ['<p class="d">Not known yet</p>', `Needs 5 channels read from their first video, has ${o.riseN}. About 240 channels are read every day.`];
+  const low = d => months(d).toLowerCase(), rest = o.marks.filter(m => m !== o.main).map(m => m.odd ? `${m.t}: not clear yet` : m.m == null ? `${m.t}: too few channels (${m.n})` : `${m.t}: about ${low(m.m)}`).join('. ');
+  const growT = o.main ? [`<p class="d">${o.main.m <= 30 ? '' : 'About '}${esc(low(o.main.m))}</p>`, `Typical age of the ${o.main.n} channels that have about ${o.main.t} subscribers now. Half of them are ${low(o.main.lo) === low(o.main.hi) ? 'about that old' : `between ${low(o.main.lo)} and ${low(o.main.hi)} old`}. ${rest}.`]
+    : ['<p class="d">Not known yet</p>', `Needs 5 channels of about the same size. Has ${o.marks.map(m => `${m.n} with about ${m.t}`).join(', ')} subscribers.`];
   const longT = o.long ? [`<p class="d vd ${V3[o.long]}">${{yes:'Yes, long-term', mid:'Partly', no:'No, short-lived'}[o.long]}</p>`, `A typical channel had strong uploads in ${Math.round(o.steady * 12)} of 12 months, and ${o.ok} of ${o.oldN} channels over 2 years old are still growing or steady.`]
     : ['<p class="d">Not known yet</p>', `Needs 5 year scans and 5 channels over 2 years old with known growth, has ${o.stN} and ${o.oldN}.`];
   const everT = o.ever ? [`<p class="d vd ${V3[o.ever]}">${{yes:'Yes, evergreen', mid:'Partly', no:'No, needs fresh videos'}[o.ever]}</p>`, `${Math.round(o.share * 100)}% of new views come from older videos${o.early ? ', an early read until there are 3 weeks of snapshots' : ''}. Measured on ${plural(o.shN, 'channel')}.`]
@@ -655,7 +663,7 @@ function find() {
   const panel = `<section class="ans">${[['How long does it take to grow here?', growT], ['Is it a long-term niche?', longT], ['Is it evergreen?', everT]].map(([h, [b, t]]) => `<div><h2>${h}</h2>${b}<p>${esc(t)}</p></div>`).join('')}<p class="hint">For the whole niche: ${plural(o.n, 'long-form channel')} of every age and country. The age and country you pick only change the list below.${o.n < 20 ? ' With this few channels, treat the answers as a hint.' : ''}</p></section>`;
   const band = of(st.age), slow = band.filter(c => state(c) === 'down'), f = st.slow ? band : band.filter(c => state(c) !== 'down');
   [st.fmt, st.win] = ['l', 28];
-  const rank = {up:0, flat:1, '':2, down:3}, key = {best:c => rank[state(c)], views:() => 0, young:c => c.channel_age_days, rise:c => c.rise && c.rise.d != null ? c.rise.d : 1e9, subs:c => -(c.subscribers || 0)}[st.sort];
+  const rank = {up:0, flat:1, '':2, down:3}, key = {best:c => rank[state(c)], views:() => 0, young:c => c.channel_age_days, speed:c => -(c.subscribers || 0) / Math.max(30, since(c)), subs:c => -(c.subscribers || 0)}[st.sort];
   // the chosen country first, then channels that set no country, then the rest
   const part = c => !st.fland || c.country === st.fland || (st.fland === '-' && !c.country) ? 0 : c.country ? 2 : 1;
   f.sort((a, b) => part(a) - part(b) || key(a) - key(b) || V(b) - V(a)); LIST = f;
@@ -720,7 +728,7 @@ function sync() {
 const change = o => { Object.assign(st, {shown:30}, o); sync(); route(); };
 function csv() {
   const keep = [st.fmt, st.win]; if (finding()) [st.fmt, st.win] = ['l', 28];
-  const cols = [['Channel', c => c.channel], ['Link', c => c._url], ['Niche', c => c._n.name], ['Country', c => land(c.country)], ['Age (days)', c => c.channel_age_days], ['Subscribers', c => c.subscribers], [`${FMT[st.fmt]} views ${winTxt()}`, c => V(c)], ['Uploads', c => N(c)], ['Views gained 7 days', c => G(c) && G(c).g7], ['Change on week before', c => ratio(c) && (ratio(c) - 1).toFixed(3)], ['Subs gained 7 days', c => G(c) && G(c).s7], ['Evergreen', c => ever(c)], ['Days to take off (long-form)', c => c.rise && c.rise.d], ['Face', c => c.faceless], ['Topics', c => (c.terms || c.keywords || []).join(' ')]];
+  const cols = [['Channel', c => c.channel], ['Link', c => c._url], ['Niche', c => c._n.name], ['Country', c => land(c.country)], ['Age (days)', c => c.channel_age_days], ['Subscribers', c => c.subscribers], [`${FMT[st.fmt]} views ${winTxt()}`, c => V(c)], ['Uploads', c => N(c)], ['Views gained 7 days', c => G(c) && G(c).g7], ['Change on week before', c => ratio(c) && (ratio(c) - 1).toFixed(3)], ['Subs gained 7 days', c => G(c) && G(c).s7], ['Evergreen', c => ever(c)], ['First video', c => c.rise && c.rise.start], ['Face', c => c.faceless], ['Topics', c => (c.terms || c.keywords || []).join(' ')]];
   const cell = v => { v = String(v ?? ''); if (/^[=+@\t\r]/.test(v) || /^-\D/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + [cols.map(c => cell(c[0])), ...LIST.map(x => cols.map(c => cell(c[1](x))))].map(r => r.join(',')).join('\r\n')], {type:'text/csv'}));
   [st.fmt, st.win] = keep;

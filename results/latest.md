@@ -1,37 +1,37 @@
-# YouTube niches — 2026-12-28
+# YouTube niches — 2026-12-29
 
 Open the dashboard for scope scores, growth, countries and thumbnails.
 
 | Niche | Channels | 10M+ Shorts (7d) | 50M+ Shorts (28d) | 10M+ long-form (28d) | Under 90 days old | #1 this week |
 |---|---:|---:|---:|---:|---:|---|
-| Roblox | 172 | 61 | 87 | 47 | 19 | [GreenBroRants](https://www.youtube.com/channel/UCMA3DbSKleVofUC_5KetUMg) 108.7M |
-| Viral clips | 175 | 62 | 111 | 21 | 15 | [Jasmin and James](https://www.youtube.com/channel/UC5OVPGQqCUm0CCyVzELGITQ) 287.1M |
-| Minecraft | 186 | 51 | 54 | 32 | 20 | [Custerk Blox](https://www.youtube.com/channel/UCcN2eyGprJfFdIhsY7Jng4Q) 243.9M |
-| Brainrot | 169 | 27 | 37 | 25 | 18 | [Dan](https://www.youtube.com/channel/UCkz3CAJxsszcjceBW49_QDA) 311.0M |
-| Movie clips & recaps | 171 | 32 | 38 | 53 | 20 | [Taarak Mehta Ka Ooltah Chashmah](https://www.youtube.com/channel/UCnSFZ-olBoLGLRUS_3RI2Aw) 191.9M |
-| 3D animation | 162 | 40 | 35 | 7 | 32 | [SoyGelo](https://www.youtube.com/channel/UChEkE9e8zXMgmNNoTUTiHJg) 293.6M |
-| Kids cartoons | 186 | 45 | 103 | 45 | 13 | [MrBeast](https://www.youtube.com/channel/UCX6OQ3DkcsbYNE6H8uQQuVA) 90.3M |
-| Animal channels | 157 | 33 | 86 | 9 | 26 | [Crazy Niket](https://www.youtube.com/channel/UChgNzLHSyMvMuX_LoeuUk_w) 198.5M |
-| Anime | 173 | 26 | 30 | 7 | 19 | [Peter](https://www.youtube.com/channel/UCqkhZ--fWGqRLbjXTk7PtGw) 191.3M |
-| Food & cooking | 179 | 28 | 41 | 40 | 13 | [Zack D. Films](https://www.youtube.com/channel/UCvz84_Q0BbvZThy75mbd-Dg) 156.1M |
-| DIY & life hacks | 183 | 36 | 63 | 10 | 23 | [Speed McQueen](https://www.youtube.com/channel/UCNFT_eq_QCApMEwCACHto9Q) 76.9M |
-| Discovered | 135 | 29 | 36 | 2 | 26 | [Vexorian](https://www.youtube.com/channel/UC8A5Lj_HMspOWxWYjzmEBqA) 88.6M |
-| Sports edits | 171 | 45 | 53 | 50 | 17 | [House of Highlights](https://www.youtube.com/channel/UCqQo7ewe87aYAe7ub5UqXMw) 115.7M |
-| Gaming clips | 175 | 32 | 46 | 41 | 21 | [CarterPCs](https://www.youtube.com/channel/UCi7wDE2ZTiR5QYYrUY5WhtA) 104.2M |
-| 2D animation | 164 | 26 | 30 | 14 | 38 | [Xenost ](https://www.youtube.com/channel/UC6VBobwMlMuAQPcc04ImdLQ) 97.8M |
-| AI stories | 172 | 18 | 19 | 21 | 44 | [Denys Reach](https://www.youtube.com/channel/UCZpgqtSQBI6Ox7zcTmpg56A) 140.4M |
-| Satisfying & ASMR | 165 | 23 | 31 | 41 | 20 | [DesuYuki](https://www.youtube.com/channel/UC5T20rcJ2yAoS7LCtEuqtww) 51.5M |
-| Facts | 160 | 20 | 22 | 18 | 21 | [Clashed PR](https://www.youtube.com/channel/UC7wvDM9avjylOCiZ7--b60Q) 38.7M |
-| Story voiceovers | 159 | 14 | 18 | 22 | 23 | [Tyler Vitelli](https://www.youtube.com/channel/UC1EALOoYjviTgAakJ-phJFg) 39.9M |
-| Podcasts & interviews | 36 | 3 | 3 | 13 | 0 | [Last Laugh Podcast](https://www.youtube.com/channel/UCzAxK8Mhee05wQo23xmCe0Q) 36.3M |
-| Cars & machines | 32 | 1 | 1 | 2 | 0 | [Master Wheels](https://www.youtube.com/channel/UColIumoFciPZSmBPosOH7ww) 18.8M |
-| Travel & outdoors | 27 | 0 | 0 | 12 | 0 | [LOL (Life of Limbachiyaa’s)](https://www.youtube.com/channel/UCiKNX0TIMyKgGqQznhR1Xig) 7.3M |
-| Tech & AI tools | 39 | 0 | 0 | 2 | 3 | [9 News Australia](https://www.youtube.com/channel/UCIYLOcEUX6TbBo7HQVF2PKA) 6.1M |
-| Psychology & self-improvement | 37 | 0 | 0 | 5 | 4 | [Telugu Filmnagar](https://www.youtube.com/channel/UCintIUOJEktQBfhEI9XXpuw) 2.7M |
-| Horror | 7 | 0 | 1 | 3 | 0 | [The Roamer Amit](https://www.youtube.com/channel/UC_cecSRU92J2m-BrgbEyfSQ) 5.8M |
-| True crime | 31 | 0 | 0 | 3 | 6 | [Wanderers Hub Shorts](https://www.youtube.com/channel/UCgNj5aju-DUGMqPNJt5IjQA) 2.2M |
-| Space & science | 39 | 0 | 0 | 1 | 2 | [NASA](https://www.youtube.com/channel/UCLA_DiR1FfKNvjuUpBHmylQ) 1.1M |
-| Health & fitness | 40 | 0 | 0 | 0 | 6 | [Dr Danish Salim's Dr D Better Life](https://www.youtube.com/channel/UCShOERdmAnqqizmgm6LN10g) 448K |
-| History & documentaries | 33 | 0 | 0 | 6 | 3 | [Al Jazeera Documentary الجزيرة الوثائقية](https://www.youtube.com/channel/UC0LSnqrwqtMwl2YwfUpO66g) 829K |
-| Money & business | 40 | 0 | 0 | 0 | 2 | [Fin_Saheli (Atiksha Rathi)](https://www.youtube.com/channel/UCvhA5pCdi70GNEOh6zT2tqA) 312K |
-| Music & relaxing | 40 | 0 | 0 | 0 | 16 | [Raza Official ](https://www.youtube.com/channel/UCCbiwX0Ebo3TpK2HbqlEDdw) 35K |
+| Roblox | 175 | 63 | 86 | 47 | 19 | [GreenBroRants](https://www.youtube.com/channel/UCMA3DbSKleVofUC_5KetUMg) 137.7M |
+| Viral clips | 173 | 56 | 111 | 21 | 15 | [Jasmin and James](https://www.youtube.com/channel/UC5OVPGQqCUm0CCyVzELGITQ) 162.6M |
+| Brainrot | 169 | 24 | 33 | 23 | 18 | [Dan](https://www.youtube.com/channel/UCkz3CAJxsszcjceBW49_QDA) 381.5M |
+| Minecraft | 192 | 45 | 56 | 34 | 24 | [Custerk Blox](https://www.youtube.com/channel/UCcN2eyGprJfFdIhsY7Jng4Q) 230.1M |
+| Movie clips & recaps | 197 | 32 | 37 | 51 | 27 | [Taarak Mehta Ka Ooltah Chashmah](https://www.youtube.com/channel/UCnSFZ-olBoLGLRUS_3RI2Aw) 157.6M |
+| 3D animation | 166 | 38 | 36 | 7 | 32 | [SoyGelo](https://www.youtube.com/channel/UChEkE9e8zXMgmNNoTUTiHJg) 288.3M |
+| Kids cartoons | 186 | 39 | 98 | 42 | 15 | [MrBeast](https://www.youtube.com/channel/UCX6OQ3DkcsbYNE6H8uQQuVA) 106.2M |
+| Animal channels | 156 | 35 | 84 | 10 | 25 | [Crazy Niket](https://www.youtube.com/channel/UChgNzLHSyMvMuX_LoeuUk_w) 163.8M |
+| Anime | 208 | 24 | 33 | 8 | 27 | [Peter](https://www.youtube.com/channel/UCqkhZ--fWGqRLbjXTk7PtGw) 180.4M |
+| DIY & life hacks | 181 | 33 | 60 | 11 | 24 | [Mariana ZD! Arabic](https://www.youtube.com/channel/UCYI9aijGQD6ws1dJDo4RGow) 90.6M |
+| Food & cooking | 212 | 21 | 39 | 40 | 15 | [Zack D. Films](https://www.youtube.com/channel/UCvz84_Q0BbvZThy75mbd-Dg) 146.8M |
+| Sports edits | 186 | 37 | 53 | 47 | 20 | [House of Highlights](https://www.youtube.com/channel/UCqQo7ewe87aYAe7ub5UqXMw) 120.3M |
+| 2D animation | 163 | 27 | 33 | 15 | 38 | [Xenost ](https://www.youtube.com/channel/UC6VBobwMlMuAQPcc04ImdLQ) 95.7M |
+| Gaming clips | 204 | 32 | 48 | 38 | 28 | [CarterPCs](https://www.youtube.com/channel/UCi7wDE2ZTiR5QYYrUY5WhtA) 114.2M |
+| Discovered | 134 | 23 | 37 | 1 | 25 | [Vexorian](https://www.youtube.com/channel/UC8A5Lj_HMspOWxWYjzmEBqA) 77.9M |
+| AI stories | 176 | 18 | 19 | 21 | 43 | [Denys Reach](https://www.youtube.com/channel/UCZpgqtSQBI6Ox7zcTmpg56A) 151.3M |
+| Satisfying & ASMR | 206 | 21 | 31 | 42 | 28 | [DesuYuki](https://www.youtube.com/channel/UC5T20rcJ2yAoS7LCtEuqtww) 63.1M |
+| Facts | 192 | 19 | 24 | 18 | 32 | [Clashed PR](https://www.youtube.com/channel/UC7wvDM9avjylOCiZ7--b60Q) 35.3M |
+| Story voiceovers | 179 | 14 | 18 | 23 | 28 | [Gufy Green](https://www.youtube.com/channel/UCy6SjqTZH0ow-7PCiEap5mg) 45.3M |
+| Podcasts & interviews | 77 | 4 | 3 | 16 | 6 | [Last Laugh Podcast](https://www.youtube.com/channel/UCzAxK8Mhee05wQo23xmCe0Q) 29.4M |
+| Cars & machines | 67 | 1 | 1 | 3 | 6 | [Master Wheels](https://www.youtube.com/channel/UColIumoFciPZSmBPosOH7ww) 18.1M |
+| Travel & outdoors | 64 | 0 | 0 | 12 | 8 | [LOL (Life of Limbachiyaa’s)](https://www.youtube.com/channel/UCiKNX0TIMyKgGqQznhR1Xig) 7.3M |
+| Tech & AI tools | 72 | 0 | 0 | 6 | 3 | [9 News Australia](https://www.youtube.com/channel/UCIYLOcEUX6TbBo7HQVF2PKA) 6.1M |
+| Psychology & self-improvement | 76 | 0 | 0 | 5 | 10 | [Telugu Filmnagar](https://www.youtube.com/channel/UCintIUOJEktQBfhEI9XXpuw) 2.7M |
+| Space & science | 76 | 0 | 0 | 2 | 12 | [Sky News](https://www.youtube.com/channel/UCoMdktPbSTixAyNGwb-UYkQ) 2.3M |
+| Horror | 37 | 0 | 1 | 3 | 4 | [The Roamer Amit](https://www.youtube.com/channel/UC_cecSRU92J2m-BrgbEyfSQ) 6.2M |
+| True crime | 66 | 0 | 0 | 6 | 11 | [Wanderers Hub Shorts](https://www.youtube.com/channel/UCgNj5aju-DUGMqPNJt5IjQA) 2.2M |
+| Health & fitness | 80 | 0 | 0 | 1 | 9 | [Soha Ali Khan](https://www.youtube.com/channel/UCx9xG7ReqDrt8EYRacsomjw) 615K |
+| History & documentaries | 77 | 0 | 0 | 6 | 15 | [Al Jazeera Documentary الجزيرة الوثائقية](https://www.youtube.com/channel/UC0LSnqrwqtMwl2YwfUpO66g) 829K |
+| Money & business | 80 | 0 | 0 | 0 | 13 | [warikoo](https://www.youtube.com/channel/UCRzYN32xtBf3Yxsx5BvJWJw) 340K |
+| Music & relaxing | 72 | 0 | 0 | 0 | 18 | [Raza Official ](https://www.youtube.com/channel/UCCbiwX0Ebo3TpK2HbqlEDdw) 35K |
